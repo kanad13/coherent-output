@@ -53,7 +53,9 @@ MAX_SUBGRAPHS = 3
 FORBIDDEN_DIRECTIONS = ("RL", "BT")
 COMPOUND = re.compile(r"(,\s*(while|whereas|but|and)\b|\b(while|whereas|meanwhile|although)\b|;|\bas well as\b)", re.I)
 ARROW = re.compile(r"\s*(?:<?-\.+-+>?|<?-{2,}>?|<?={2,}>?)\s*")
-KEYWORDS = ("flowchart", "graph", "classdef", "class ", "style ", "linkstyle", "direction", "%%", "click ")
+KEYWORDS = ("flowchart", "graph", "classdef", "class ", "style ", "linkstyle", "direction", "%%", "click ", "acctitle", "accdescr")
+# Mermaid allows an optional YAML block (for example a title) before the diagram type.
+FRONTMATTER = re.compile(r"\A\s*---\s*\n.*?\n\s*---\s*\n", re.S)
 
 
 def parse_blocks(content):
@@ -89,8 +91,16 @@ Returns:
     nodes, edges, subs, parent = set(), [], set(), {}
     stack = []
     direction = None
+    in_descr_block = False
     for raw in code.splitlines():
         line = raw.strip().rstrip(";")
+        # A multi-line accessibility description ("accDescr {" ... "}") is prose, not nodes
+        if in_descr_block:
+            in_descr_block = line != "}"
+            continue
+        if re.match(r"^accDescr\s*\{", line):
+            in_descr_block = "}" not in line
+            continue
         head = re.match(r"^(?:flowchart|graph)\s+(TD|TB|LR|RL|BT)\b", line)
         if head:
             direction = head.group(1)
@@ -164,6 +174,8 @@ Returns:
     Two lists of messages. Errors fail verification; warnings fail only under --strict.
 """
     errors, warnings = [], []
+    # Skip YAML frontmatter so a titled diagram still gets its structure checks
+    code = FRONTMATTER.sub("", code, count=1)
     kind = code.strip().split()[0] if code.strip() else ""
     if caption and COMPOUND.search(caption):
         warnings.append("compound caption: one diagram carries one idea; split it or state the single relation")

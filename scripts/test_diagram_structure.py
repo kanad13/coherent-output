@@ -22,6 +22,9 @@ OUTER_BOX = 'flowchart TB\nsubgraph S ["Support by plan"]\nsubgraph G ["Gold pla
 REVERSED = 'flowchart RL\nS["Suppliers"] --> P["Plant"] --> R["Retailers"]'
 TOO_BIG = "flowchart LR\n" + "\n".join(f'N{i}["Node {i}"] --> N{i + 1}["Node {i + 1}"]' for i in range(0, 12, 2)) + "\nN1 --> N2\nN3 --> N4\nN5 --> N6\nN7 --> N8\nN9 --> N10"
 QUOTED_SEQUENCE = 'sequenceDiagram\nA->>B: "Deliver parts"'
+ACCESSIBLE = 'flowchart TD\naccTitle: The update cycle\naccDescr: A new advisory leads to an upgrade and a release.\nA["New advisory"] --> B["Upgrade"] --> C["Release"]'
+ACCESSIBLE_BLOCK = 'flowchart TD\naccDescr {\nA new advisory leads to an upgrade\nand then to a release.\n}\nA["New advisory"] --> B["Upgrade"] --> C["Release"]'
+TITLED_ISLANDS = '---\ntitle: "Two report flows"\n---\n' + ISLANDS
 
 
 def check(code, caption=None):
@@ -63,6 +66,13 @@ class StructureChecks(unittest.TestCase):
             result = subprocess.run([sys.executable, str(spec.origin), str(document)], capture_output=True, text=True)
         self.assertEqual(result.returncode, 1)
         self.assertIn("disconnected", result.stderr)
+
+    def test_accessibility_lines_are_not_nodes(self):
+        self.assertEqual(check(ACCESSIBLE)[0], [])
+        self.assertEqual(check(ACCESSIBLE_BLOCK)[0], [])
+
+    def test_titled_diagram_is_still_checked(self):
+        self.assertTrue(any("disconnected" in e for e in check(TITLED_ISLANDS)[0]))
 
     def test_unclosed_fence_is_reported(self):
         self.assertTrue(verifier.parse_blocks("```mermaid\nflowchart LR\nA --> B\n")[1])
