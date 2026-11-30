@@ -110,13 +110,14 @@ The library provides situational skills organized by operational domain:
 
 ### Engineering Strategy & Quality Assurance
 
-| Skill                                                     | Description                                                                                                      |
-| :-------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------- |
-| [test-strategist](../skills/test-strategist/SKILL.md)     | Audit behavior, implement verification strategies, execute checks, and maintain test instructions.               |
-| [claim-validator](../skills/claim-validator/SKILL.md)     | Stress-test claims, proposals, and strategies against verified evidence.                                         |
-| [worth-the-squeeze](../skills/worth-the-squeeze/SKILL.md) | Audit proposals, migrations, and refactors against empirical ROI and friction without compliance bias.           |
-| [web-research](../skills/web-research/SKILL.md)           | Conduct multi-source web research with strict source hierarchy and citation trails.                              |
-| [ab-trial](../skills/ab-trial/SKILL.md)                   | Compare competing options or instruction variants through a controlled A/B/n tournament with isolated subagents. |
+| Skill                                                             | Description                                                                                                                |
+| :---------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------- |
+| [test-strategist](../skills/test-strategist/SKILL.md)             | Audit behavior, implement verification strategies, execute checks, and maintain test instructions.                         |
+| [claim-validator](../skills/claim-validator/SKILL.md)             | Stress-test claims, proposals, and strategies against verified evidence.                                                   |
+| [worth-the-squeeze](../skills/worth-the-squeeze/SKILL.md)         | Audit proposals, migrations, and refactors against empirical ROI and friction without compliance bias.                     |
+| [web-research](../skills/web-research/SKILL.md)                   | Conduct multi-source web research with strict source hierarchy and citation trails.                                        |
+| [ab-trial](../skills/ab-trial/SKILL.md)                           | Compare competing options or instruction variants through a controlled A/B/n tournament with isolated subagents.           |
+| [session-retrospective](../skills/session-retrospective/SKILL.md) | Audit a completed conversation for intent divergence and propose exact updates to skills, private Gist rules, and prompts. |
 
 ### Content Refactoring & Writing
 
@@ -179,6 +180,7 @@ Rules that every skill follows:
 | [concept-tutor](../skills/concept-tutor/SKILL.md)                           | lens     | none                           | progressive-documentation, cognitive-clarity-refactor                                              | none                                            | One calibrated explanation                                           |
 | [conversation-notes](../skills/conversation-notes/SKILL.md)                 | lens     | none                           | progressive-documentation                                                                          | none                                            | One standalone notes document                                        |
 | [markdown-tasks](../skills/markdown-tasks/SKILL.md)                         | lens     | none                           | none                                                                                               | none                                            | Refined Markdown task note (checkboxes and indented context bullets) |
+| [session-retrospective](../skills/session-retrospective/SKILL.md)           | lens     | none                           | none                                                                                               | conversation-notes                              | Friction table, ranked proposals, prune list, optional Gist update   |
 | [repo-evergreen-sync](../skills/repo-evergreen-sync/SKILL.md)               | workflow | test-strategist, commit-scribe | markdown-audit, progressive-documentation, cognitive-clarity-refactor                              | none                                            | Drift ledger outcome, check results, commit-scribe report            |
 | [project-scaffolding](../skills/project-scaffolding/SKILL.md)               | workflow | none                           | test-strategist, commit-scribe                                                                     | none                                            | Verified foundations and a cold-start result                         |
 | [grill-me](../skills/grill-me/SKILL.md)                                     | workflow | none                           | web-research, worth-the-squeeze                                                                    | none                                            | Decision plan and a tracker file                                     |
