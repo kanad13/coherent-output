@@ -1,72 +1,154 @@
 # Session Retrospective (`session-retrospective`)
 
-A manually invoked end-of-session skill that audits where and why an AI agent's execution diverged from user intent, extracts the exact delta between initial actions and accepted resolutions, and proposes concrete, transferable updates to skills, personal standing guidelines, and user prompting.
+`session-retrospective` is a manually invoked end-of-session skill. It audits a completed conversation to extract where and why agent execution diverged from user intent, and proposes ready-to-use updates to skills, personal standing guidelines, and user prompting.
 
-## What This Folder Contains
+## Folder Contents
 
-- [`SKILL.md`](SKILL.md): The full retrospective protocol (intent framing, pre-flight Gist consent, on-demand transcript extraction, atomic input index + friction/delta list, narrative root-cause diagnosis, 4-bucket improvement proposals, pruning, silent pre-output check, and post-approval apply step).
-- `README.md`: This design record—explaining what was included, why each section exists, how it is organized and articulated, and what future maintainers must preserve when editing `SKILL.md`.
+| Path                 | Role                                                                                   |
+| :------------------- | :------------------------------------------------------------------------------------- |
+| [SKILL.md](SKILL.md) | Executable retrospective protocol, output structure, and post-approval apply workflow. |
+| README.md            | Skill overview, prerequisites, and active architectural decisions.                     |
 
-## Prerequisites & Standardized Private Gist
+## Prerequisites and Invocation
 
-- **Standardized private Gist filename:** `agent-standing-guidelines.md` (private Gist owned by the logged-in GitHub user). Using one fixed filename standardizes the skill across users and machines.
-- **CLI prerequisite (optional):** GitHub CLI (`gh`) installed and authenticated (`gh auth login`).
-- **Opt-out behavior:** Pre-Flight asks permission before accessing or creating `agent-standing-guidelines.md`. If the user chooses to work without it (or `gh` is missing/unauthenticated), standing guidelines are neither retrieved nor updated, while the rest of the retrospective runs normally.
+- **Invocation:** Trigger manually at the end of a session.
+- **Optional CLI:** GitHub CLI (`gh`) installed and authenticated (`gh auth login`) to read or update the personal standing-guidelines Gist.
+- **Standardized Gist:** Private GitHub Gist named `agent-standing-guidelines.md` under the authenticated GitHub account.
+- **Opt-out path:** Pre-Flight asks permission before accessing `agent-standing-guidelines.md`. When the user declines or `gh` is unavailable, standing guidelines are neither retrieved nor updated, and all other retrospective steps run normally.
 
-## Design Decisions & Rationale (For Future Agents and Maintainers)
+---
 
-### 1. Why `Context: The Problem, Intent, and Desired Outcome` Is Preserved in Full
+## Active Decisions
 
-Earlier compression experiments stripped this section down to two sentences. That removed three high-leverage anchors:
+### Decision 001 - Full context framing and multi-stage retrospective structure
 
-- **Why raw session logs fail** (they bloat, go stale, and add noise), which steers the agent toward surgical skill/rule deltas instead of dumping summaries.
-- **Delta extraction as the core mental model** (initial interpretation/action vs. final accepted instruction set).
-- **Explicit license to think beyond rigid checklists**, which surfaces structural and workflow meta-patterns that fixed schemas miss.
+Status: Accepted
 
-Do not compress this section into a generic one-line goal statement.
+#### Decision context
 
-### 2. Why Step 1 Keeps Both `1A` (Complete Input Index) and `1B` (Multi-Line Friction Blocks)
+Governs the structure and articulation of [SKILL.md](SKILL.md). Agents need clear intent framing and sufficient output space to capture multi-turn deltas, diagnose mechanisms, and tailor recommendations to distinct target types.
 
-- **Step 1A (`Complete Input Index`)** forces a chronological pass over every user, skill, and system input before filtering, reducing missed early-session friction and giving unambiguous `[#]` anchors.
-- **Wording note on `1A`:** The original draft titled this `1A. Complete Input Index (Compact)`. The parenthetical `(Compact)` was intentionally removed because it collides with context compaction in agent harnesses; the one-concise-line rule already expresses brevity clearly.
-- **Step 1B (`Friction & Delta List`)** uses multi-line fields (`Ref & Inputs`, `Initial Interpretation & Action`, `Final Accepted Resolution`) instead of a narrow Markdown table. Tables force truncation of the exact delta and make multi-turn resolutions hard to read.
+#### Selected approach
 
-### 3. Why Step 2 Requires Narrative Root-Cause Explanations (Not Just Tags)
+Keep five distinct structural components in [SKILL.md](SKILL.md):
 
-Collapsing root causes into a 1-word tag column hides _why_ the divergence happened (for example, whether a skill contradicted a guideline, or whether an agent failed to generalize an earlier correction). Step 2 preserves a dedicated explanation per `F#` and adds two categories discovered in empirical trials:
+1. **Context (`Problem`, `Intent`, `Desired Outcome`):** State why raw session logs fail, define delta extraction as the core task, and license the agent to surface structural flaws beyond checklists.
+2. **Step 1A (`Complete Input Index`):** Require one concise chronological line per user, skill, and system input before filtering.
+3. **Step 1B (`Friction & Delta List`):** Use multi-line blocks (`Ref & Inputs`, `Initial Interpretation & Action`, `Final Accepted Resolution`) per friction point (`F1`, `F2`, ...).
+4. **Step 2 (`Diagnose Root Causes`):** Require a narrative explanation of _why_ each divergence occurred, paired with neutral fault attribution (`Agent`, `User`, `Skill`, `Environment`) and explicit categories including `IGNORED_INSTRUCTION` and `CONFLICTING_INSTRUCTIONS`.
+5. **Step 3 (`Propose Concrete, Actionable Improvements`):** Organize recommendations into four buckets—`Skill Updates`, `Standing Guidelines`, `User Prompting Adjustments`, and `Other / Emergent Recommendations`—with `Ref`, `Target`, `Operation`, `Impact`, and `Exact text` on every item.
 
-- `IGNORED_INSTRUCTION`: Stops agents from misclassifying ignored rules as missing rules and proposing duplicates.
-- `CONFLICTING_INSTRUCTIONS`: Surfaces precedence collisions between personal defaults, project files, and skills.
-- Explicit neutral fault attribution (`Agent`, `User`, `Skill`, `Environment`) counters self-evaluation sycophancy when a user wrongly blames the agent.
+#### Rejected approaches
 
-### 4. Why Step 3 Preserves Four Distinct Improvement Buckets Plus Structured Fields
+- `Compressed friction table with one-word root-cause tags`: Truncates multi-turn deltas, hides the mechanism behind divergences, and omits the chronological input audit.
+- `Flattened single recommendation list`: Loses bucket-specific formatting rules (positive bounded imperatives for standing guidelines versus upfront habits for user prompting).
+- `Parenthetical "(Compact)" in the Step 1A heading`: Collides with context-compaction terminology in agent harnesses; the one-concise-line rule already specifies brevity.
 
-Grouping proposals into **(1) Skill Updates**, **(2) Standing Guidelines**, **(3) User Prompting Adjustments**, and **(4) Other / Emergent Recommendations** preserves bucket-specific articulation rules (such as positive imperatives with boundaries for standing guidelines, and concrete upfront habits for user prompting). Adding `Ref`, `Target`, `Operation`, `Impact`, and `Exact text` inside each bucket keeps every item copy-pasteable without flattening the four categories into one mixed list.
+#### Revisit decision when
 
-Two guardrails in Step 3 came directly from observed trial failure modes:
+- Future agents consistently hit context-window or output-token limits during retrospectives on long sessions even after on-demand transcript filtering.
 
-- **Fix before adding:** Prevents duplicate guidelines when an existing rule was ignored.
-- **Earn a standing rule (no single-incident `WORKFLOW_OR_TOOLING` promotions):** Prevents one-off workflow slips from bloating personal standing guidelines.
+---
 
-### 5. Why Transcript Extraction Is On-Demand Instead of a Bundled Static Script
+### Decision 002 - Standardized private GitHub Gist for personal standing guidelines
 
-Local transcript paths and JSONL schemas differ across harnesses (Antigravity, Claude Code, Codex) and evolve within the same harness. Maintaining a static parser creates ongoing breakage. Instead, Pre-Flight Step B activates only when earlier turns were compacted: the agent inspects 2–3 sample lines to learn the live schema and runs a read-only inline `python3 -c` command with truncated tool payloads and zero workspace residue.
+Status: Accepted
 
-### 6. Why Standing Guidelines Live in a Private GitHub Gist (Not `instructions/global.md`)
+#### Decision context
 
-Putting personal standing guidelines in `instructions/global.md` mixes personal preferences into a shared repository and encourages global prompt bloat. A user-owned private Gist (`agent-standing-guidelines.md`) keeps learnings private and isolated.
+Governs where personal cross-session standing guidelines are stored and how the skill accesses them across harnesses and machines.
 
-- **Known trade-off:** Harnesses do not natively fetch remote Gists at session start, so Gist-only guidelines are not automatically injected into `CLAUDE.md` or `AGENTS.md`. They are retrieved when the user or a skill explicitly reads the Gist.
+#### Selected approach
 
-### 7. Review-Before-Write Gate & Silent Pre-Output Check
+Store personal standing guidelines in a user-owned **private** GitHub Gist with the standardized filename `agent-standing-guidelines.md`. Ask the user for permission before reading or creating the Gist, and support running without it when the user declines or `gh` is unavailable.
 
-- The skill never modifies local skill files or creates/edits the private Gist before explicit user approval (Step 5).
-- The four-item Pre-Output Check runs silently (not printed) to catch missing `F#` references, leaked project-specific names/files/symbols, duplicate rules, and premature standing-guideline promotions before presenting proposals.
+#### Rejected approaches
 
-## Guardrails for Future Edits
+- `Appending standing guidelines to instructions/global.md`: Mixes personal preferences into a shared repository and causes global prompt bloat.
+- `Local cache injected by scripts/deploy.py`: Couples personal state to repository deployment scripts and adds local sync complexity.
+- `Per-user custom Gist names`: Breaks portability and requires per-machine configuration.
 
-When updating `SKILL.md`:
+#### Revisit decision when
 
-- Do not remove the `Context` framing, Step 1A/1B separation, Step 2 narrative explanations, or Step 3's four buckets in pursuit of token savings alone.
-- Keep frontmatter flat (`name` and `description` only) and keep sibling-skill references aligned with `docs/skills.md`.
-- Run `./scripts/deploy.sh` and `./scripts/verify.sh` after any edit.
+- Target harnesses introduce native, private, cross-device user-memory APIs that load automatically without polluting shared repositories.
+
+---
+
+### Decision 003 - On-demand schema inspection for compacted transcripts
+
+Status: Accepted
+
+#### Decision context
+
+Governs how the skill recovers earlier turns when a harness compacts or summarizes conversation history.
+
+#### Selected approach
+
+When the full conversation is visible in context, analyze it directly. When earlier turns are compacted or missing, locate the active harness's local session log, inspect 2–3 sample lines to determine the live schema, and run a read-only inline command (`python3 -c ...`, creating no persistent files in the workspace) that extracts `(turn_index, role, text, tool_names)` with truncated tool payloads. If no transcript is accessible, disclose the coverage gap before Step 1.
+
+#### Rejected approaches
+
+- `Bundled static JSONL parser script`: Breaks across harnesses (Antigravity, Claude Code, Codex use different paths and schemas) and breaks whenever a harness evolves its log format.
+- `Post-tool or lifecycle hooks`: Hooks fire on tool events rather than manual end-of-session retrospectives and behave inconsistently across hosts.
+
+#### Revisit decision when
+
+- All supported harnesses standardize on a single stable transcript schema and location.
+
+---
+
+### Decision 004 - Fix-before-add and strict standing-rule promotion thresholds
+
+Status: Accepted
+
+#### Decision context
+
+Governs Step 3 (`Propose Concrete, Actionable Improvements`) and Step 4 (`Reconcile & Prune`) to prevent personal standing guidelines from bloating over time.
+
+#### Selected approach
+
+- Edit, strengthen, or clarify an existing rule or skill whenever it already covered the failure (`IGNORED_INSTRUCTION`); never add a duplicate.
+- Propose a new standing guideline only when the friction recurred across turns or the user explicitly stated the preference as a general rule.
+- Route single-incident `WORKFLOW_OR_TOOLING` mistakes to a skill update, a user prompting adjustment, or `ONE_OFF` rather than a standing guideline.
+- Strip all project-specific names, file paths, endpoints, and symbols from proposed recommendations.
+
+#### Rejected approaches
+
+- `Unrestricted standing-guideline additions`: Turns every one-off mistake into permanent cross-session noise and creates contradictory rules.
+
+#### Revisit decision when
+
+- Repeated sessions show legitimate one-time preferences failing to persist because the promotion threshold is too strict.
+
+---
+
+### Decision 005 - Review-before-write gate and silent pre-output verification
+
+Status: Accepted
+
+#### Decision context
+
+Governs write safety and output verification before presenting proposals to the user.
+
+#### Selected approach
+
+Present all findings and exact proposed edits for user review without modifying local files or the private Gist. Before replying, run a silent four-point pre-output check (never printed) confirming that every recommendation cites a Step 1B `F#`, prevents the cited friction, contains zero project-specific leakage, and avoids duplicate or premature standing rules. Execute Step 5 (`Apply Approved Changes`) only after explicit user approval.
+
+#### Rejected approaches
+
+- `Auto-applying skill or Gist edits`: Risks corrupting skills or adding unwanted standing rules without human review.
+- `Printing the self-check checklist in the reply`: Adds noise to the user-facing deliverable without improving decision quality.
+
+#### Revisit decision when
+
+- The user explicitly configures a trusted unattended retrospective workflow with automated rollback.
+
+---
+
+## Maintenance Rules
+
+When updating this skill:
+
+1. Keep frontmatter in [SKILL.md](SKILL.md) flat (`name` and `description` only).
+2. Keep sibling-skill references synchronized with the call graph in [docs/skills.md](../../docs/skills.md#4-routing-and-call-graph).
+3. Run `./scripts/deploy.sh` and `./scripts/verify.sh` from the repository root after every change.

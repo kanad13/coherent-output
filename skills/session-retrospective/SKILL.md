@@ -30,7 +30,7 @@ Personal standing guidelines live in a standardized private GitHub Gist named `a
 3. **If the user approves Gist access:**
    - Check that `gh` is installed and authenticated (`gh auth status`).
    - If `gh` is missing or not logged in, tell the user to install `gh` and run `gh auth login`, then ask whether to wait or continue without the Gist.
-   - If authenticated, look for an existing private Gist containing `agent-standing-guidelines.md` (`gh gist list`) and read it (`gh gist view <id>`) read-only for Step 4 reconciliation. Do not create or edit any Gist until Step 5.
+   - If authenticated, locate an existing private Gist containing `agent-standing-guidelines.md` (`gh api gists --jq '.[] | select(.files["agent-standing-guidelines.md"] != null and .public == false) | .id'`) and read it (`gh gist view <id>`) read-only for Step 4 reconciliation. Do not create or edit any Gist until Step 5.
 
 ### B. Transcript Coverage & On-Demand Extraction
 
@@ -119,6 +119,6 @@ After the user reviews the proposals and specifies what to apply:
 
 1. Apply only explicitly approved local skill edits.
 2. If the user approved standing-guideline changes and Gist access is active:
-   - If `agent-standing-guidelines.md` does not yet exist, create a **private** Gist (`gh gist create <temp-file> -f agent-standing-guidelines.md -d "Personal AI agent standing guidelines"` — never pass `--public`) and delete the temp file afterward.
+   - If `agent-standing-guidelines.md` does not yet exist, create a **private** Gist via stdin (`gh gist create -f agent-standing-guidelines.md -d "Personal AI agent standing guidelines" - < <temp-file>` — never pass `--public`) and delete the temp file afterward.
    - If it exists, update it (`gh gist edit <gist-id> -f agent-standing-guidelines.md <temp-file>`) and delete the temp file afterward.
 3. Report the exact changes applied and any items intentionally skipped.
