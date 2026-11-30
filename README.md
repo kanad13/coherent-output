@@ -17,6 +17,9 @@ The installer, [scripts/deploy.py](scripts/README.md), reads these sources and w
 **Diagram: One source feeds every agent through the installer**
 
 ```mermaid
+---
+title: "One source feeds every agent through the installer"
+---
 flowchart LR
   classDef default fill:#64748B1F,stroke:#64748B,stroke-width:1.5px;
   classDef c1 fill:#2563EB24,stroke:#3B82F6,stroke-width:2px;

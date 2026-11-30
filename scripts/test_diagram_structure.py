@@ -1,7 +1,8 @@
-"""Check the structure rules of the mermaid-architect verifier without a browser.
+"""Check structure rules, title warnings, and CLI exit codes of the mermaid-architect verifier.
 
-Each case is a reviewed defect (islands, boxed islands passing as related, compound
-caption, reversed direction) or the fix that must stay accepted.
+Fast in-process tests pin structure and warning rules (islands, accessibility blocks,
+comments/init directives, keyword-prefixed node IDs, grammar-scoped titles) without a
+browser; CLI subtests also verify exit codes against the provisioned Mermaid renderer.
 """
 
 import importlib.util
@@ -18,16 +19,40 @@ spec.loader.exec_module(verifier)
 
 ISLANDS = 'flowchart LR\nA["Sales reports"] --> B["Sales Operations"]\nC["Finance reports"] --> D["Controlling"]'
 HUB = 'flowchart LR\nC["Customer"] -->|"Gold plan"| P["Phone line"]\nC -->|"Basic plan"| E["Email form"]'
+TITLED_HUB = '---\ntitle: "Support channels by plan"\n---\n' + HUB
 OUTER_BOX = 'flowchart TB\nsubgraph S ["Support by plan"]\nsubgraph G ["Gold plan"]\nP["Phone line"]\nend\nsubgraph B ["Basic plan"]\nE["Email form"]\nend\nend'
 REVERSED = 'flowchart RL\nS["Suppliers"] --> P["Plant"] --> R["Retailers"]'
 TOO_BIG = "flowchart LR\n" + "\n".join(f'N{i}["Node {i}"] --> N{i + 1}["Node {i + 1}"]' for i in range(0, 12, 2)) + "\nN1 --> N2\nN3 --> N4\nN5 --> N6\nN7 --> N8\nN9 --> N10"
 QUOTED_SEQUENCE = 'sequenceDiagram\nA->>B: "Deliver parts"'
 ACCESSIBLE = 'flowchart TD\naccTitle: The update cycle\naccDescr: A new advisory leads to an upgrade and a release.\nA["New advisory"] --> B["Upgrade"] --> C["Release"]'
 ACCESSIBLE_BLOCK = 'flowchart TD\naccDescr {\nA new advisory leads to an upgrade\nand then to a release.\n}\nA["New advisory"] --> B["Upgrade"] --> C["Release"]'
+ACCESSIBLE_INLINE_CLOSE = 'flowchart TD\naccDescr {\nFirst line\nSecond line }\nA["One"] --> B["Two"]\nC["Three"] --> D["Four"]'
+COMMENTED_ISLANDS = '%% leading comment\n%%{init: {"theme": "base"}}%%\n' + ISLANDS
+MULTILINE_INIT_ISLANDS = '%%{init:\n  {"theme": "base"}\n}%%\n' + ISLANDS
+KEYWORD_PREFIX_IDS = '---\ntitle: "Keyword-prefixed node IDs"\n---\nflowchart LR\ngraphQL["GraphQL"] --> directionSvc["Router"] --> accTitleBox["Formatter"]'
 TITLED_ISLANDS = '---\ntitle: "Two report flows"\n---\n' + ISLANDS
+EMPTY_TITLE_HUB = '---\ntitle: "   "\n---\n' + HUB
+EMPTY_FRONTMATTER = '---\n---\n' + HUB
+C4_UNTITLED = 'C4Context\nPerson(u, "User")\nSystem(s, "App")\nRel(u, s, "Uses")'
+C4_NATIVE_TITLED = 'C4Context\ntitle System Context\nPerson(u, "User")\nSystem(s, "App")\nRel(u, s, "Uses")'
+TIMELINE_FRONTMATTER_ONLY = '---\ntitle: "Ignored by timeline"\n---\ntimeline\n2025 : Launch'
+PIE_UNTITLED = 'pie\n  "A" : 60\n  "B" : 40'
+PIE_NATIVE_TITLED = 'pie title Share\n  "A" : 60\n  "B" : 40'
+MINDMAP = 'mindmap\n  root((Topics))\n    Alpha\n    Beta'
+SANKEY = 'sankey-beta\nA,B,10'
+BAD_YAML = '---\ntitle: Auth: token refresh\n---\nflowchart LR\nA["Client"] --> B["Server"]'
 
 
 def check(code, caption=None):
+    """Run check_structure with an optional caption for concise test assertions.
+
+    Args:
+        code: Mermaid diagram source.
+        caption: Optional caption line immediately above the fence.
+
+    Returns:
+        Tuple of ``(errors, warnings)`` from ``verify-markdown.py``.
+    """
     return verifier.check_structure(caption, code)
 
 
@@ -53,7 +78,7 @@ class StructureChecks(unittest.TestCase):
         self.assertTrue(any("compound" in w for w in warnings))
 
     def test_single_relation_caption_is_clean(self):
-        self.assertEqual(check(HUB, "A customer's plan decides which support channel applies.")[1], [])
+        self.assertEqual(check(TITLED_HUB, "A customer's plan decides which support channel applies.")[1], [])
 
     def test_quoted_sequence_message_warns(self):
         self.assertTrue(any("quotes" in w for w in check(QUOTED_SEQUENCE)[1]))
@@ -71,8 +96,60 @@ class StructureChecks(unittest.TestCase):
         self.assertEqual(check(ACCESSIBLE)[0], [])
         self.assertEqual(check(ACCESSIBLE_BLOCK)[0], [])
 
+    def test_accdescr_closing_brace_on_text_line_resumes_parsing(self):
+        self.assertTrue(any("disconnected" in e for e in check(ACCESSIBLE_INLINE_CLOSE)[0]))
+
+    def test_leading_comments_and_init_directive_are_still_checked(self):
+        self.assertTrue(any("disconnected" in e for e in check(COMMENTED_ISLANDS)[0]))
+        self.assertTrue(any("disconnected" in e for e in check(MULTILINE_INIT_ISLANDS)[0]))
+
+    def test_keyword_prefixed_node_ids_are_not_dropped(self):
+        info = verifier.parse_flowchart(verifier.FRONTMATTER.sub("", KEYWORD_PREFIX_IDS, count=1))
+        self.assertEqual(info["nodes"], {"graphQL", "directionSvc", "accTitleBox"})
+        self.assertEqual(check(KEYWORD_PREFIX_IDS), ([], []))
+
     def test_titled_diagram_is_still_checked(self):
         self.assertTrue(any("disconnected" in e for e in check(TITLED_ISLANDS)[0]))
+
+    def test_missing_title_warns_only_for_supported_grammars(self):
+        self.assertTrue(any("missing diagram title" in w for w in check(HUB)[1]))
+        self.assertTrue(any("missing diagram title" in w for w in check(EMPTY_TITLE_HUB)[1]))
+        self.assertEqual(check(TITLED_HUB)[1], [])
+        self.assertTrue(any("missing diagram title" in w for w in check(PIE_UNTITLED)[1]))
+        self.assertEqual(check(PIE_NATIVE_TITLED)[1], [])
+        self.assertTrue(any("native title" in w for w in check(C4_UNTITLED)[1]))
+        self.assertEqual(check(C4_NATIVE_TITLED)[1], [])
+        self.assertTrue(any("native title" in w for w in check(TIMELINE_FRONTMATTER_ONLY)[1]))
+        self.assertEqual(check(MINDMAP)[1], [])
+        self.assertEqual(check(SANKEY)[1], [])
+
+    def test_missing_title_is_non_blocking_unless_strict(self):
+        with tempfile.TemporaryDirectory() as folder:
+            document = Path(folder) / "doc.md"
+            document.write_text(f"# Title\n\n**Diagram: Support channels.**\n\n```mermaid\n{HUB}\n```\n", encoding="utf-8")
+            normal = subprocess.run([sys.executable, str(spec.origin), str(document)], capture_output=True, text=True)
+            strict = subprocess.run([sys.executable, str(spec.origin), "--strict", str(document)], capture_output=True, text=True)
+        self.assertEqual(normal.returncode, 0, normal.stderr)
+        self.assertIn("missing diagram title", normal.stderr)
+        self.assertEqual(strict.returncode, 1, strict.stderr)
+
+    def test_diagram_mode_runs_structure_checks(self):
+        with tempfile.TemporaryDirectory() as folder:
+            diagram = Path(folder) / "bad.mmd"
+            diagram.write_text(ISLANDS + "\n", encoding="utf-8")
+            result = subprocess.run([sys.executable, str(spec.origin), "--diagram", str(diagram)], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("disconnected", result.stderr)
+
+    def test_invalid_yaml_frontmatter_exits_one_not_two(self):
+        with tempfile.TemporaryDirectory() as folder:
+            for name, source in (("bad-yaml.md", BAD_YAML), ("empty-fm.md", EMPTY_FRONTMATTER)):
+                with self.subTest(case=name):
+                    document = Path(folder) / name
+                    document.write_text(f"# Title\n\n```mermaid\n{source}\n```\n", encoding="utf-8")
+                    result = subprocess.run([sys.executable, str(spec.origin), str(document)], capture_output=True, text=True)
+                    self.assertEqual(result.returncode, 1, result.stderr)
+                    self.assertIn("invalid diagram", result.stderr)
 
     def test_unclosed_fence_is_reported(self):
         self.assertTrue(verifier.parse_blocks("```mermaid\nflowchart LR\nA --> B\n")[1])

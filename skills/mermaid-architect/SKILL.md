@@ -60,7 +60,15 @@ Reuse the passage's own verbs and figures in labels.
 - **Direction:** Arrows point from provider, cause, or earlier step to consumer, effect, or later step, with sources on the left (`LR`) or on top (`TD`). `RL` and `BT` are not used.
   - `LR`: pipelines, comparisons, before-to-after, flat peers.
   - `TD`: stated multi-level hierarchies, decision trees, lifecycles.
-- **Titles:** The caption carries the title. Leave frontmatter titles out of the fence.
+- **Titles:** Keep the `**Diagram: <Insight>**` caption above every fence, and include an in-diagram title wherever `mmdc@12.0.0` renders one:
+  - For `flowchart`, `sequenceDiagram`, `stateDiagram-v2`, `erDiagram`, `classDiagram`, `gantt`, `pie`, `xychart-beta`, `gitGraph`, `journey`, `quadrantChart`, and `packet-beta`, start the fence with YAML frontmatter carrying a double-quoted title so colons and YAML punctuation never fail compilation:
+    ```text
+    ---
+    title: "Concise Diagram Title"
+    ---
+    ```
+  - For `C4Context` and `timeline`, use their native `title <Title>` statement instead of YAML frontmatter (because `mmdc@12.0.0` ignores frontmatter titles on those two grammars).
+  - For `architecture-beta`, `block-beta`, `sankey-beta`, and `mindmap`, omit frontmatter titles (not rendered in `mmdc@12.0.0`); the bold caption carries the title.
 
 ---
 
@@ -101,7 +109,7 @@ The scripts live in `scripts/` beside this `SKILL.md`. Resolve `<skill_dir>` to 
 - Document batch: `python3 <skill_dir>/scripts/verify-markdown.py <document.md>`
 - Single diagram: `<skill_dir>/scripts/verify-mmdc.sh <diagram.mmd>`
 - Provisioning: the helper needs `@mermaid-js/mermaid-cli@12.0.0` and never downloads during verification. In this checkout, run `npm ci` at the repository root. For a separate install, place that exact version in the skill folder or on `PATH`. `COHERENT_MMDC_BIN` selects an explicit executable, and `COHERENT_PUPPETEER_CONFIG` passes a Puppeteer configuration file (for example `--no-sandbox` on a CI runner).
-- Structure checks run before rendering: a flowchart is one connected structure, stays within 10 nodes and 3 subgraphs, and does not use `RL` or `BT`. Warnings cover compound captions and quoted sequence messages.
+- Structure checks run before rendering: a flowchart is one connected structure, stays within 10 nodes and 3 subgraphs, and does not use `RL` or `BT`. Warnings cover missing diagram titles on supported grammars, compound captions, and quoted sequence messages.
 - Exit codes: `0` compiled (or the document has no Mermaid fences), `1` invalid syntax or structure, `2` verification could not run (missing tooling or browser dependencies). Report exit `2` as an unverified result. Each renderer call has a timeout, and temporary files are removed.
 
 ---

@@ -53,15 +53,36 @@ MAX_SUBGRAPHS = 3
 FORBIDDEN_DIRECTIONS = ("RL", "BT")
 COMPOUND = re.compile(r"(,\s*(while|whereas|but|and)\b|\b(while|whereas|meanwhile|although)\b|;|\bas well as\b)", re.I)
 ARROW = re.compile(r"\s*(?:<?-\.+-+>?|<?-{2,}>?|<?={2,}>?)\s*")
-KEYWORDS = ("flowchart", "graph", "classdef", "class ", "style ", "linkstyle", "direction", "%%", "click ", "acctitle", "accdescr")
+# Match keywords only at word or delimiter boundaries so node IDs like graphQL or directionSvc stay intact.
+KEYWORD_LINE = re.compile(r"^(?:%%|(?:flowchart|graph|classdef|class|style|linkstyle|direction|click)(?:\s|$)|(?:acctitle|accdescr)(?:[\s:{]|$))", re.I)
 # Mermaid allows an optional YAML block (for example a title) before the diagram type.
-FRONTMATTER = re.compile(r"\A\s*---\s*\n.*?\n\s*---\s*\n", re.S)
+FRONTMATTER = re.compile(r"\A\s*---\s*\n(.*?)\n\s*---\s*\n", re.S)
+# Grammars that visibly render YAML frontmatter title in mmdc@12.0.0 (mermaid@12.1.0).
+FRONTMATTER_TITLE_KINDS = frozenset({
+    "flowchart", "graph", "sequenceDiagram", "stateDiagram", "stateDiagram-v2",
+    "erDiagram", "classDiagram", "gantt", "pie", "xychart-beta", "gitGraph",
+    "journey", "quadrantChart", "packet-beta",
+})
+# Grammars that ignore frontmatter title in mmdc@12.0.0 and render only native title lines.
+NATIVE_TITLE_KINDS = frozenset({"C4Context", "timeline"})
+NATIVE_TITLE_CAPABLE = NATIVE_TITLE_KINDS | frozenset({
+    "gantt", "pie", "xychart-beta", "journey", "quadrantChart", "packet-beta",
+})
+NATIVE_TITLE = re.compile(r"(?:^\s*title\s+\S|^pie(?:\s+showData)?\s+title\s+\S)", re.M)
 
 
 def parse_blocks(content):
     """Return ((caption, code) pairs, unclosed) for every Mermaid fence, in document order.
 
     The caption is the nearest non-blank line above the fence, or None.
+
+    Args:
+        content: Full UTF-8 Markdown document text.
+
+    Returns:
+        Tuple of ``(blocks, unclosed)`` where ``blocks`` is a list of
+        ``(caption, code)`` pairs and ``unclosed`` is True if a Mermaid fence
+        reaches EOF without a matching closing fence.
     """
     blocks, fence, lines, last = [], None, [], None
     for line in content.splitlines():
@@ -82,12 +103,13 @@ def parse_blocks(content):
 def parse_flowchart(code):
     """Extract nodes, edges, subgraph membership and direction from a flowchart.
 
-Args:
-    code: Mermaid flowchart source.
+    Args:
+        code: Mermaid flowchart source.
 
-Returns:
-    Dict with node and subgraph id sets, edge pairs, a child-to-subgraph map, and the direction.
-"""
+    Returns:
+        Dict with node and subgraph id sets, edge pairs, a child-to-subgraph map,
+        and the direction.
+    """
     nodes, edges, subs, parent = set(), [], set(), {}
     stack = []
     direction = None
@@ -96,7 +118,7 @@ Returns:
         line = raw.strip().rstrip(";")
         # A multi-line accessibility description ("accDescr {" ... "}") is prose, not nodes
         if in_descr_block:
-            in_descr_block = line != "}"
+            in_descr_block = "}" not in line
             continue
         if re.match(r"^accDescr\s*\{", line):
             in_descr_block = "}" not in line
@@ -117,7 +139,7 @@ Returns:
             if stack:
                 stack.pop()
             continue
-        if not line or line.lower().startswith(KEYWORDS):
+        if not line or KEYWORD_LINE.match(line):
             continue
         text = re.sub(r"(--|==)\s*\"[^\"]*\"\s*(-->|==>|---)", r"\2", line)
         text = re.sub(r'"[^"]*"', "Q", text)
@@ -163,20 +185,62 @@ def components(items, links):
     return list(groups.values())
 
 
+def diagram_kind(code):
+    """Return the first Mermaid grammar token after leading comments or init directives.
+
+    Leading ``%%`` comments and multi-line ``%%{init: ...}%%`` directives are valid
+    before the grammar declaration and must be skipped so commented flowcharts do
+    not silently bypass structure checks.
+
+    Args:
+        code: Mermaid diagram source after any leading YAML frontmatter is removed.
+
+    Returns:
+        The first non-comment grammar token, or an empty string if none is found.
+    """
+    in_directive = False
+    for raw in code.splitlines():
+        line = raw.strip()
+        if not line:
+            continue
+        if in_directive:
+            if "}%%" in line:
+                in_directive = False
+            continue
+        if line.startswith("%%{"):
+            if "}%%" not in line:
+                in_directive = True
+            continue
+        if line.startswith("%%"):
+            continue
+        return line.split()[0]
+    return ""
+
+
 def check_structure(caption, code):
     """Return (errors, warnings) for one diagram without launching a browser.
 
-Args:
-    caption: The caption line above the fence, or None.
-    code: Mermaid source of the diagram.
+    Args:
+        caption: The caption line above the fence, or None.
+        code: Mermaid source of the diagram.
 
-Returns:
-    Two lists of messages. Errors fail verification; warnings fail only under --strict.
-"""
+    Returns:
+        Two lists of messages. Errors fail verification; warnings fail only under --strict.
+    """
     errors, warnings = [], []
-    # Skip YAML frontmatter so a titled diagram still gets its structure checks
-    code = FRONTMATTER.sub("", code, count=1)
-    kind = code.strip().split()[0] if code.strip() else ""
+    # Extract and strip YAML frontmatter so a titled diagram still gets its structure checks.
+    frontmatter = FRONTMATTER.match(code)
+    fm_title = re.search(r"^\s*title\s*:\s*(.+)$", frontmatter.group(1), re.M) if frontmatter else None
+    has_fm_title = bool(fm_title and fm_title.group(1).strip().strip('"\'').strip())
+    if frontmatter:
+        code = code[frontmatter.end():]
+    kind = diagram_kind(code)
+    has_native_title = bool(NATIVE_TITLE.search(code)) if kind in NATIVE_TITLE_CAPABLE else False
+    if kind in FRONTMATTER_TITLE_KINDS:
+        if not (has_fm_title or has_native_title):
+            warnings.append('missing diagram title: add YAML frontmatter title: "..." for this grammar')
+    elif kind in NATIVE_TITLE_KINDS and not has_native_title:
+        warnings.append("missing diagram title: add a native title line (mmdc 12.0.0 ignores YAML frontmatter titles for this grammar)")
     if caption and COMPOUND.search(caption):
         warnings.append("compound caption: one diagram carries one idea; split it or state the single relation")
     if kind == "sequenceDiagram" and re.search(r"^\s*\S.*?(->>|-->>|->|-->).*?:\s*\"", code, re.M):
@@ -230,7 +294,20 @@ def compile_diagrams(diagrams):
                 )
                 if result.returncode or not output.is_file():
                     diagnostic = result.stderr.strip() or result.stdout.strip()
-                    syntax_error = any(marker in diagnostic.lower() for marker in ("parse error", "syntax error", "lexical error", "unknowndiagramerror", "no diagram type detected"))
+                    # Classify Mermaid YAML frontmatter errors as invalid diagrams (exit 1) rather than unavailable tooling (exit 2).
+                    syntax_error = any(
+                        marker in diagnostic.lower()
+                        for marker in (
+                            "parse error",
+                            "syntax error",
+                            "lexical error",
+                            "unknowndiagramerror",
+                            "no diagram type detected",
+                            "yamlexception",
+                            "yaml front-matter",
+                            "diagrams beginning with ---",
+                        )
+                    )
                     classification = "invalid diagram" if syntax_error else "verification unavailable"
                     print(f"Diagram {index} failed compilation ({classification}): {diagnostic}", file=sys.stderr)
                     return 1 if syntax_error else 2
@@ -246,7 +323,8 @@ def verify_markdown_diagrams(file_path, strict=False):
 
     Args:
         file_path: Path to a UTF-8 Markdown document.
-        strict: Treat warnings (compound caption, quoted sequence messages) as failures.
+        strict: Treat warnings (missing diagram titles on supported grammars,
+            compound captions, quoted sequence messages) as failures.
 
     Returns:
         Zero for no diagrams or successful compilation, one for an unclosed
@@ -288,14 +366,25 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("--strict", action="store_true", help="Treat warnings as failures")
-    parser.add_argument("--diagram", action="store_true", help="Compile a raw .mmd input instead of Markdown fences")
+    parser.add_argument("--diagram", action="store_true", help="Check and compile a raw .mmd input instead of Markdown fences")
     args = parser.parse_args()
     if args.diagram:
         try:
-            return compile_diagrams([args.source.read_text(encoding="utf-8")])
+            code = args.source.read_text(encoding="utf-8")
         except OSError as error:
             print(f"Cannot read diagram source: {error}", file=sys.stderr)
             return 2
+        errors, warnings = check_structure(None, code)
+        for message in errors:
+            print(f"Diagram 1 structure error: {message}", file=sys.stderr)
+        if errors:
+            for message in warnings:
+                print(f"Warning: diagram 1: {message}", file=sys.stderr)
+            return 1
+        result = compile_diagrams([code])
+        for message in warnings:
+            print(f"Warning: diagram 1: {message}", file=sys.stderr)
+        return 1 if result == 0 and warnings and args.strict else result
     return verify_markdown_diagrams(args.source, args.strict)
 
 
