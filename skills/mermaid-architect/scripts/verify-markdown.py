@@ -262,14 +262,31 @@ def check_structure(caption, code):
     if len(parts) > 1:
         sizes = sorted((len(p) for p in parts), reverse=True)
         errors.append(f"disconnected diagram: {len(parts)} separate groups ({sizes}); join them with a hub, a labelled edge, or one named outer box")
+    # Three or more edge-less nodes inside one subgraph often pack into ragged 2+1 grids in browser renderers.
+    connected_nodes = {n for a, b in info["edges"] for n in (a, b)}
+    by_sub = {}
+    for node in members:
+        sub_id = info["parent"].get(node)
+        if sub_id:
+            by_sub.setdefault(sub_id, []).append(node)
+    for sub_id, sub_nodes in sorted(by_sub.items()):
+        floating = [n for n in sub_nodes if n not in connected_nodes]
+        if len(floating) >= 3:
+            warnings.append(
+                f"subgraph '{sub_id}' contains {len(floating)} unconnected nodes; connect them directly or use block-beta to avoid ragged grids"
+            )
     return errors, warnings
 
 
-def compile_diagrams(diagrams):
+def compile_diagrams(diagrams, render_png_dir=None):
     """Compile inputs without leaking temporary files or hiding runtime gaps.
 
     Args:
         diagrams: Sequence of Mermaid source strings to compile.
+        render_png_dir: Optional directory to write high-res PNG renders
+            (``diagram-<index>.png``) for visual inspection instead of discarding
+            temporary SVG outputs. Existing ``diagram-*.png`` files in that
+            directory are cleared before writing new renders.
 
     Returns:
         Zero for no inputs or successful compilation, one for recognized
@@ -279,12 +296,21 @@ def compile_diagrams(diagrams):
         return 0
     try:
         binary = renderer()
+        if render_png_dir is not None:
+            render_png_dir.mkdir(parents=True, exist_ok=True)
+            # Clear prior numbered renders so shrinking a document never leaves stale PNGs behind.
+            for stale in render_png_dir.glob("diagram-*.png"):
+                stale.unlink(missing_ok=True)
         with tempfile.TemporaryDirectory(prefix="coherent-mermaid-") as directory:
             for index, code in enumerate(diagrams, start=1):
                 source = Path(directory) / f"diagram-{index}.mmd"
-                output = source.with_suffix(".svg")
                 source.write_text(code, encoding="utf-8")
-                command = [binary, "-i", str(source), "-o", str(output), "-e", "svg", "--quiet"]
+                if render_png_dir is not None:
+                    output = render_png_dir / f"diagram-{index}.png"
+                    command = [binary, "-i", str(source), "-o", str(output), "-e", "png", "-s", "2", "-b", "white", "--quiet"]
+                else:
+                    output = source.with_suffix(".svg")
+                    command = [binary, "-i", str(source), "-o", str(output), "-e", "svg", "--quiet"]
                 # CI runners need browser flags such as --no-sandbox that the library cannot guess.
                 if os.environ.get("COHERENT_PUPPETEER_CONFIG"):
                     command += ["-p", os.environ["COHERENT_PUPPETEER_CONFIG"]]
@@ -312,19 +338,24 @@ def compile_diagrams(diagrams):
                     print(f"Diagram {index} failed compilation ({classification}): {diagnostic}", file=sys.stderr)
                     return 1 if syntax_error else 2
         print(f"Verified {len(diagrams)} Mermaid diagram(s).")
+        if render_png_dir is not None:
+            print(f"Rendered {len(diagrams)} PNG(s) to {render_png_dir}.")
         return 0
     except (OSError, RuntimeError, subprocess.TimeoutExpired) as error:
         print(f"Mermaid verification unavailable: {error}", file=sys.stderr)
         return 2
 
 
-def verify_markdown_diagrams(file_path, strict=False):
+def verify_markdown_diagrams(file_path, strict=False, render_png_dir=None):
     """Check fenced diagrams without changing the surrounding document.
 
     Args:
         file_path: Path to a UTF-8 Markdown document.
         strict: Treat warnings (missing diagram titles on supported grammars,
-            compound captions, quoted sequence messages) as failures.
+            compound captions, quoted sequence messages, floating subgraph nodes)
+            as failures.
+        render_png_dir: Optional directory to write rendered PNG files for
+            visual inspection.
 
     Returns:
         Zero for no diagrams or successful compilation, one for an unclosed
@@ -351,7 +382,7 @@ def verify_markdown_diagrams(file_path, strict=False):
         for message in warnings:
             print(f"Warning: {message}", file=sys.stderr)
         return 1
-    result = compile_diagrams([code for _, code in blocks])
+    result = compile_diagrams([code for _, code in blocks], render_png_dir=render_png_dir)
     for message in warnings:
         print(f"Warning: {message}", file=sys.stderr)
     return 1 if result == 0 and warnings and strict else result
@@ -367,6 +398,7 @@ def main():
     parser.add_argument("source", type=Path)
     parser.add_argument("--strict", action="store_true", help="Treat warnings as failures")
     parser.add_argument("--diagram", action="store_true", help="Check and compile a raw .mmd input instead of Markdown fences")
+    parser.add_argument("--render-png", type=Path, default=None, help="Write rendered PNGs (diagram-N.png) to this directory for visual inspection")
     args = parser.parse_args()
     if args.diagram:
         try:
@@ -381,11 +413,11 @@ def main():
             for message in warnings:
                 print(f"Warning: diagram 1: {message}", file=sys.stderr)
             return 1
-        result = compile_diagrams([code])
+        result = compile_diagrams([code], render_png_dir=args.render_png)
         for message in warnings:
             print(f"Warning: diagram 1: {message}", file=sys.stderr)
         return 1 if result == 0 and warnings and args.strict else result
-    return verify_markdown_diagrams(args.source, args.strict)
+    return verify_markdown_diagrams(args.source, args.strict, render_png_dir=args.render_png)
 
 
 if __name__ == "__main__":

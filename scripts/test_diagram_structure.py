@@ -1,8 +1,9 @@
 """Check structure rules, title warnings, and CLI exit codes of the mermaid-architect verifier.
 
 Fast in-process tests pin structure and warning rules (islands, accessibility blocks,
-comments/init directives, keyword-prefixed node IDs, grammar-scoped titles) without a
-browser; CLI subtests also verify exit codes against the provisioned Mermaid renderer.
+comments/init directives, keyword-prefixed node IDs, grammar-scoped titles, floating
+subgraph nodes) without a browser; CLI subtests also verify exit codes and ``--render-png``
+output/cleanup against the provisioned Mermaid renderer.
 """
 
 import importlib.util
@@ -41,6 +42,9 @@ PIE_NATIVE_TITLED = 'pie title Share\n  "A" : 60\n  "B" : 40'
 MINDMAP = 'mindmap\n  root((Topics))\n    Alpha\n    Beta'
 SANKEY = 'sankey-beta\nA,B,10'
 BAD_YAML = '---\ntitle: Auth: token refresh\n---\nflowchart LR\nA["Client"] --> B["Server"]'
+FLOATING_SUBGRAPH = '---\ntitle: "Floating subgraph nodes"\n---\nflowchart LR\nP["Passport"] --> Stamps\nsubgraph Stamps ["Pick Stamps"]\nS1["Office"]\nS2["Coding"]\nS3["Domain"]\nend'
+TWO_FLOATING_SUBGRAPH = '---\ntitle: "Two floating subgraph nodes"\n---\nflowchart LR\nP["Passport"] --> Stamps\nsubgraph Stamps ["Pick Stamps"]\nS1["Office"]\nS2["Coding"]\nend'
+WIRED_SUBGRAPH = '---\ntitle: "Wired subgraph nodes"\n---\nflowchart LR\nP["Passport"] --> S1\nP --> S2\nP --> S3\nsubgraph Stamps ["Pick Stamps"]\nS1["Office"]\nS2["Coding"]\nS3["Domain"]\nend'
 
 
 def check(code, caption=None):
@@ -153,6 +157,30 @@ class StructureChecks(unittest.TestCase):
 
     def test_unclosed_fence_is_reported(self):
         self.assertTrue(verifier.parse_blocks("```mermaid\nflowchart LR\nA --> B\n")[1])
+
+    def test_floating_subgraph_nodes_warn(self):
+        errors, warnings = check(FLOATING_SUBGRAPH)
+        self.assertEqual(errors, [])
+        self.assertTrue(any("unconnected nodes" in w for w in warnings))
+        self.assertEqual(check(TWO_FLOATING_SUBGRAPH), ([], []))
+        self.assertEqual(check(WIRED_SUBGRAPH), ([], []))
+
+    def test_render_png_writes_images(self):
+        with tempfile.TemporaryDirectory() as folder:
+            document = Path(folder) / "doc.md"
+            out_dir = Path(folder) / "renders"
+            out_dir.mkdir()
+            stale = out_dir / "diagram-2.png"
+            stale.write_bytes(b"stale")
+            document.write_text(f"# Title\n\n**Diagram: Support channels.**\n\n```mermaid\n{TITLED_HUB}\n```\n", encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, str(spec.origin), "--strict", "--render-png", str(out_dir), str(document)],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            png = out_dir / "diagram-1.png"
+            self.assertTrue(png.is_file() and png.stat().st_size > 0)
+            self.assertFalse(stale.exists())
 
 
 if __name__ == "__main__":

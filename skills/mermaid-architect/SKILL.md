@@ -26,10 +26,11 @@ Add compilable Mermaid diagrams to a document by insertion only. Every pre-exist
 - **One message:** A diagram carries one insight, and that insight is its caption. A passage with several insights gets several diagrams.
 - **Caption test:** The caption has one subject and one relation. A caption that needs "while", "whereas", or "but" holds two insights: split it into two diagrams, or state the one relation that joins both halves ("A customer's plan decides the support channel").
 - **Connected:** A flowchart is one connected structure. Groups that the text compares, pairs, or contrasts connect through a hub node, a labelled edge, or one named outer box.
-- **Faithful structure:** Edges and layout carry only relations the text states. Draw a tree only for a stated hierarchy; peers point at the same target or share one box; a pool that serves several groups is one node with an edge to each.
+- **Faithful structure:** Edges and layout carry only relations the text states. Draw a tree only for a stated hierarchy; 1-2 peers may share one box with one edge, while 3 or more peers connect directly to the shared target (or use `block-beta`); a pool that serves several groups is one node with an edge to each.
 - **Simplicity:** Every node advances the message. Cut any node that does not. Use at most 10 nodes.
 - **Independence:** A reader who sees only the diagram understands it. Name actors, states, and systems in full inside the labels, because the contract allows no explanatory prose.
 - **Consistency:** Use one term per concept, one class meaning per color, and the direction convention of Section 3 across every diagram in the document.
+- **Peer symmetry:** Give sibling boxes in the same tier the same label structure (matching line count and uniform use of `━━━` dividers) when the source text supports it, without padding ungrounded detail, so peer nodes render at equal visual weight instead of one box towering over its siblings.
 - **Coverage:** Every heading (H1-H6) has at least one diagram, and no content is skipped.
   - A thin section gets a small diagram (2-4 nodes) of what its text states.
   - A section with no text of its own diagrams the relationship between its title and its subsections.
@@ -41,13 +42,13 @@ Add compilable Mermaid diagrams to a document by insertion only. Every pre-exist
 
 Pick the shape from the content type. Each is one connected structure.
 
-| Content                  | Shape                                                                                       |
-| :----------------------- | :------------------------------------------------------------------------------------------ |
-| Comparison, alternatives | Hub: a root naming the thing compared, one edge per option labelled with the condition.     |
-| Lookup of pairs          | Two named column boxes (one per kind), one labelled edge per pair.                          |
-| Flat team, peers         | Peers point at the shared target, or sit in one box with one edge. Use `LR`, never a tree.  |
-| Flow                     | One `LR` chain from source to consumer, with verbs on the edges.                            |
-| Before and after         | Hub with `old` and `new` edges, or two named boxes joined by a labelled "replaced by" edge. |
+| Content                  | Shape                                                                                                  |
+| :----------------------- | :----------------------------------------------------------------------------------------------------- |
+| Comparison, alternatives | Hub: a root naming the thing compared, one edge per option labelled with the condition.                |
+| Lookup of pairs          | Two named column boxes (one per kind), one labelled edge per pair.                                     |
+| Flat team, peers         | Peers point at the shared target (1-2 peers may sit in one box with one edge). Use `LR`, never a tree. |
+| Flow                     | One `LR` chain from source to consumer, with verbs on the edges.                                       |
+| Before and after         | Hub with `old` and `new` edges, or two named boxes joined by a labelled "replaced by" edge.            |
 
 Reuse the passage's own verbs and figures in labels.
 
@@ -56,7 +57,7 @@ Reuse the passage's own verbs and figures in labels.
 - **Labels:** Put every flowchart node label and edge label in double quotes. Sequence message text stays unquoted, because quotes print literally there. Write plain text: no emojis or decorative symbols, and a hyphen in place of parentheses (`"Request - data"`).
 - **Line breaks:** Use `<br/>` for multi-line labels and keep each line brief (2-6 words). To separate a title from detail, use `━━━`, the only permitted symbol: `"Title<br/>━━━<br/>Detail"`.
 - **Edge labels:** Put the label after the arrow operator in pipe form: `A -->|"calls"| B`.
-- **Subgraphs:** Use at most 3 per diagram. Declare an identifier plus a quoted title, and begin the body with a direction: `subgraph SvcId ["Service Tier"]` then `direction TB`.
+- **Subgraphs:** Use at most 3 per diagram. Declare an identifier plus a quoted title, and begin the body with a direction: `subgraph SvcId ["Service Tier"]` then `direction TB`. Never leave 3 or more unconnected nodes floating inside a subgraph (connect them directly or use `block-beta`), because browser renderers pack edge-less subgraph members into ragged grids.
 - **Direction:** Arrows point from provider, cause, or earlier step to consumer, effect, or later step, with sources on the left (`LR`) or on top (`TD`). `RL` and `BT` are not used.
   - `LR`: pipelines, comparisons, before-to-after, flat peers.
   - `TD`: stated multi-level hierarchies, decision trees, lifecycles.
@@ -97,7 +98,7 @@ Reuse the passage's own verbs and figures in labels.
    | :------ | :---------------------------- | :------ | :-------- |
 
 3. **Build:** Write each diagram to Sections 2-5. Reread it against its insight and delete nodes that do not carry it.
-4. **Verify:** Copy the document to a temporary location, add all blocks to the copy, and compile once with the batch helper. The helper names the failing diagram by its position in the document; fix it and recompile until the exit code is `0`. Treat warnings as defects and clear them too (`--strict` fails on them). If a grammar still fails to compile, redraw the same insight as a flowchart.
+4. **Verify and visually inspect:** Copy the document to a temporary location, add all blocks to the copy, and compile once with `--strict --render-png <tmp_dir>`. The helper names any failing diagram by its position; fix errors and warnings until exit code is `0`. Inspect every rendered PNG directly (using your image reader tool) to verify there are no crossing lines, colliding edge labels, ragged grids, or uneven peer box heights; redraw any visually cluttered diagram before saving, and remove `<tmp_dir>` afterward. If a grammar still fails to compile, redraw the same insight as a flowchart.
 5. **Apply:** Keep the original bytes and the insertion boundaries. Write the verified candidate to the source through a path that preserves bytes, then read the saved file after hooks and formatters finish.
 6. **Check the saved result:** Remove only the inserted blocks from a comparison copy and compare the remaining bytes with the original. Confirm every heading has a diagram in the saved file. A successful tool call or compilation does not establish text preservation.
 7. **Formatting conflict:** When post-processing changed existing text, restore the original bytes through a byte-preserving write and verify the restoration. Deliver the candidate through that path or as a separate artifact. Hooks, formatter settings, and ignore comments stay as they are, because changing them exceeds this contract. When preservation cannot be verified, report the conflict and the actual saved state.
@@ -106,11 +107,11 @@ Reuse the passage's own verbs and figures in labels.
 
 The scripts live in `scripts/` beside this `SKILL.md`. Resolve `<skill_dir>` to this skill's folder (`skills/mermaid-architect` in this checkout, or `mermaid-architect` inside the installed skills directory).
 
-- Document batch: `python3 <skill_dir>/scripts/verify-markdown.py <document.md>`
+- Document batch: `python3 <skill_dir>/scripts/verify-markdown.py [--strict] [--render-png <dir>] <document.md>`
 - Single diagram: `<skill_dir>/scripts/verify-mmdc.sh <diagram.mmd>`
 - Provisioning: the helper needs `@mermaid-js/mermaid-cli@12.0.0` and never downloads during verification. In this checkout, run `npm ci` at the repository root. For a separate install, place that exact version in the skill folder or on `PATH`. `COHERENT_MMDC_BIN` selects an explicit executable, and `COHERENT_PUPPETEER_CONFIG` passes a Puppeteer configuration file (for example `--no-sandbox` on a CI runner).
-- Structure checks run before rendering: a flowchart is one connected structure, stays within 10 nodes and 3 subgraphs, and does not use `RL` or `BT`. Warnings cover missing diagram titles on supported grammars, compound captions, and quoted sequence messages.
-- Exit codes: `0` compiled (or the document has no Mermaid fences), `1` invalid syntax or structure, `2` verification could not run (missing tooling or browser dependencies). Report exit `2` as an unverified result. Each renderer call has a timeout, and temporary files are removed.
+- Structure checks run before rendering: a flowchart is one connected structure, stays within 10 nodes and 3 subgraphs, and does not use `RL` or `BT`. Warnings cover missing diagram titles on supported grammars, compound captions, quoted sequence messages, and subgraphs containing 3 or more unconnected nodes.
+- Exit codes: `0` compiled (or the document has no Mermaid fences), `1` invalid syntax or structure, `2` verification could not run (missing tooling or browser dependencies). Report exit `2` as an unverified result. Each renderer call has a 60-second timeout; internal `.mmd` and `.svg` temporary files are removed automatically, while `--render-png <dir>` clears prior `diagram-*.png` files in `<dir>` and leaves the new renders for the caller to remove after inspection.
 
 ---
 
