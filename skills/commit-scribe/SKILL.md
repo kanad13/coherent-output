@@ -34,6 +34,7 @@ A narrower instruction overrides a broader one (for example, "do not push until 
      - **Commented-Out Code:** Eradicate commented-out code blocks entirely; rely on Git version history for retrieval.
      - **Debug Residue:** Purge temporary debugging statements (`console.log`, `print`, `debugger`, dumps).
      - **Attribution Stamps:** Purge assistant attribution stamps, author tags, and ticket annotations from files in the diff.
+     - **Review Residue & Freshness Stamps:** Purge unresolved review markers (`[LOOKOUT`, `[UNVERIFIED]`) and manual `Last verified:` banners from living docs; record primary-source verification details in the commit message's `Notes` section instead.
      - **Temporary Files:** Ensure untracked scratchpad notes, log dumps, and temp files are excluded or deleted.
 3. **Intent Comment Verification ("Why, Not What"):**
    - Confirm that non-obvious algorithms, edge cases, and design choices in the diff contain comments explaining the underlying rationale, constraints, or invariants.

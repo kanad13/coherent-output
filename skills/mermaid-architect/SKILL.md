@@ -35,6 +35,8 @@ Add compilable Mermaid diagrams to a document by insertion only. Every pre-exist
   - A thin section gets a small diagram (2-4 nodes) of what its text states.
   - A section with no text of its own diagrams the relationship between its title and its subsections.
 - **Grounding:** Every node and edge traces to the source text. Mark a necessary bridging assumption with `[Inferred]` in its label.
+- **Structural invariants over volatile specifics:** Diagram durable relationships, roles, and flows rather than volatile tool lists, headcounts, or rule counts so diagrams stay accurate as details evolve.
+- **Text-first lifecycle:** Finalize prose with the user before adding or regenerating diagrams. When an existing diagrammed file or section undergoes substantial text rewrites, do not patch diagrams half-way mid-edit—with user approval, remove affected diagrams first, finalize the prose, and regenerate clean diagrams afterward.
 
 ---
 

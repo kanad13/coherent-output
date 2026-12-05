@@ -33,8 +33,8 @@ Apply these standards across all code and documentation modified or created duri
 
 ### Living Documentation & Plain-Language Standards
 
-- **Active Present-Tense Invariant:** Living files (`*.md`, source code, configs, schemas) must describe current operational state. Route changelog notes and version deltas to Git commit messages.
-- **Plain Language:** Use selected STE100 and Google developer-documentation principles: direct verbs, clear references, consistent terms, and definitions at first use. Preserve technical vocabulary and uncertainty. Treat a Gunning Fog aim near 10 as an informal diagnostic; do not claim a measured score or full compliance without assessment.
+- **Active Present-Tense Invariant:** Living files (`*.md`, source code, configs, schemas) must describe current operational state. Route changelog notes, source verification dates, and version deltas to Git commit messages; never add manual `Last verified:` banners.
+- **Plain Language & Anti-Slop Articulation:** Use selected STE100 and Google developer-documentation principles: short right-branching sentences (12–20 words), active voice, direct verbs, clear references, ≤3-word noun stacks, consistent terms, and definitions at first use. Ban nominalizations and LLM buzzwords or filler (`leverage`, `utilize`, `facilitate`, `streamline`, `seamless`, `robust`, `comprehensive`, `holistic`, `empower`, `foster`, `ecosystem`, `in order to`, `it is important to note`, `serves as`, `not just X, but Y`). Preserve technical vocabulary and uncertainty. Treat a Gunning Fog aim near 10 as an informal diagnostic; do not claim a measured score or full compliance without assessment.
 - **Artifact-Specific Structure:** For substantial explanations, introduce the whole subject and main relationships before deepening mechanisms and detail. Use progressive-documentation if available; these local rules also suffice. Choose paragraphs, steps, lists, and tables for the task. Use cognitive-clarity-refactor only when the artifact needs its scannable bullet hierarchy. Keep procedures executable and required templates intact.
 - **Single Source of Truth:** Establish canonical documentation in one location and link to it using portable relative Markdown links.
 
@@ -50,7 +50,7 @@ Anchor the synchronization pass to the active session delta:
 
 - **Extract Session Intent:** Review conversation history to understand _why_ code was added, modified, or removed, what requirements were satisfied, and what design choices were approved.
 - **Inspect the Git Diff:** Run `git diff HEAD`, inspect unstaged/staged modifications, and identify all touched files, exported symbols, CLI arguments, and configuration keys.
-- **Audit Code Comments & Docstrings:** On all files touched in the coding session, enforce Section 1 standards (module headers, Google-style docstrings, "Why, Not What" comments, and dead-code removal).
+- **Audit Code Comments & Docstrings (Code Changes Only):** On all source code files touched in the session, enforce Section 1 standards (module headers, Google-style docstrings, "Why, Not What" comments, and dead-code removal). When a session modifies only Markdown or documentation repositories, skip code-docstring checks and audit documentation invariants directly in Phase 2.
 
 ### Phase 2: Systemic Ripple & Test Audit
 
@@ -59,10 +59,11 @@ Perform a deep, diligent audit pass across the entire repository to uncover casc
 - **Surface A: Code Consumers & Interface Contracts:**
   - Trace all imports, call sites, exported types, parameter signatures, and return values affected by the change.
   - Identify calling code, helper utilities, or sibling modules that require updates to maintain architectural parity.
-- **Surface B: Documentation, Manifests & Navigation:**
-  - Check root `README.md`, directory-level README indexes, operational runbooks, and architectural guides.
-  - Verify that newly added, renamed, or deleted files, tools, rules, or skills are registered in parent manifests and documentation navigation tables.
-  - Activate markdown-audit on the touched documents, scoped to link and index integrity. It returns a findings table; apply the fixes in Phase 4. Without it, check each relative link by hand.
+- **Surface B: Documentation, Governance, Derived Views & Navigation:**
+  - Check root `README.md`, directory-level `README.md` indexes, `AGENTS.md` files along touched paths, `010-docs/010-plan.md`, and `010-docs/020-decisions.md` (including `Revisit when` triggers).
+  - Verify that derived views (such as stakeholder briefs, handouts, or explainers) remain synchronized with canonical content and leak zero internal governance IDs (`ADR-`, internal rule IDs) or internal architecture jargon (`canonical`, `derived`, `grounding`) into external-facing prose.
+  - Verify that newly added, renamed, or deleted files, tools, rules, or skills are registered in parent manifests and documentation navigation tables, and that no manual `Last verified:` banners remain.
+  - Activate markdown-audit on the touched documents, scoped to link, anchor, numbering, and index integrity. It returns a findings table; apply the fixes in Phase 4. Without it, check each relative link and heading anchor by hand.
 - **Surface C: Test Portfolio Audit via test-strategist skill:**
   - Activate the test-strategist skill to evaluate existing test suites against modified functionality.
   - Identify broken assertions, obsolete test cases that need pruning, and newly introduced code paths or edge cases that lack coverage.
@@ -114,20 +115,22 @@ Required dependencies are test-strategist for the test audit and commit-scribe f
 
 Before completing execution, confirm that all items are satisfied:
 
-### Code & Comments
+### Code & Comments (When Source Code Changed)
 
-- [ ] Top-level Google-style module docstring present on every touched or created file.
+- [ ] Top-level Google-style module docstring present on every touched or created source code file.
 - [ ] Class and function docstrings follow Google style with accurate parameters and return types.
 - [ ] All comments explain why; none restates syntax.
 - [ ] No dead code, temporary debug statements, or scratchpad files remain.
 
-### Documentation & Navigation
+### Documentation, Governance & Navigation
 
-- [ ] All updated docs describe the current state in active present tense.
+- [ ] All updated docs, plans, and decisions describe the current state in active present tense with zero manual `Last verified:` banners.
+- [ ] Derived views and standalone briefs match canonical content and leak zero internal IDs (`ADR-`, rule IDs) or internal jargon into external-facing prose.
+- [ ] `010-docs/020-decisions.md` `Revisit when` triggers and `010-docs/010-plan.md` remain current.
 - [ ] Document structure matches its purpose; explanatory layers add understanding, and procedures remain executable.
 - [ ] The first sentence under each heading adds information beyond the heading.
-- [ ] Parent README manifests and root documentation index newly created or modified files.
-- [ ] All relative Markdown links resolve to valid sibling files.
+- [ ] Parent `README.md` manifests and root documentation index newly created or modified files.
+- [ ] All relative Markdown links and `#heading` anchors resolve to valid targets.
 
 ### Contracts & Tests
 

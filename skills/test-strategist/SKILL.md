@@ -5,7 +5,7 @@ description: Audits and evolves project-specific testing strategies against real
 
 # Test Strategy & Behavioral Verification
 
-Turn the project's requirements, existing checks, and runtime evidence into a testing strategy that proves the behavior users and callers rely on. Follow stages 1–6 in order, carrying findings forward, and revisit a stage when execution exposes a changed assumption. This skill owns the content of the project's canonical testing document (`tests/README.md` or a testing section in `README.md`); other skills only point to it. Use the smallest strategy that supports the claim: a small project may need one command and a short workflow table.
+Turn the project's requirements, existing checks, and runtime evidence into a testing strategy that proves the behavior users and callers rely on. Follow stages 1–6 in order, carrying findings forward, and revisit a stage when execution exposes a changed assumption. This skill owns the content of the project's canonical testing document (`090-tests/README.md`, or `tests/README.md` / a testing section in `README.md` for existing layouts); other skills only point to it. Use the smallest strategy that supports the claim: a small project may need one command and a short workflow table.
 
 ## 1. Establish Scope and Baseline
 
@@ -52,6 +52,7 @@ Rules that decide the choice:
 
 - **Match the runtime:** browser results do not establish native behavior, source-level results do not establish packaged behavior, and mocks do not establish boundary compatibility. Use real dependencies or representative controlled environments for critical boundaries.
 - **Exercise delivered artifacts:** before claiming a package is ready, launch it in its intended runtime and run a representative critical path. Build success proves only that an artifact exists.
+- **Cold-start navigation check (documentation repos):** Starting only from root `README.md`, confirm a reader with zero prior context can reach context/decisions, primary content, and the verification command in at most two clicks.
 - **Visual evidence:** pair screenshots with actions and observable outcomes. A screenshot alone verifies nothing about a workflow. Review snapshot differences before accepting a new baseline.
 - **Non-deterministic output** (model, agent, or randomized results): fix the inputs, state an explicit rubric of required and forbidden properties, run more than once, and inspect the actual outputs. One passing sample is evidence for that sample only.
 

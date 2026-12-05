@@ -62,5 +62,6 @@ Deliver the research findings using this structure:
 
 ### Step 5: Verification Gate
 
-- Confirm that every link points to a real, relevant primary URL.
+- Confirm that every link points to a direct, canonical primary URL. Never emit search-engine or grounding redirect proxy URLs (such as `vertexaisearch.cloud.google.com`, `google.com/url`, or `bing.com/ck`).
 - Ensure no speculative inferences are stated as established facts.
+- Record primary-source verification dates in commit `Notes` rather than adding manual `Last verified:` headers to living documentation.
