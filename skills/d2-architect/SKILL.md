@@ -26,7 +26,7 @@ Add compilable D2 diagrams to a document by insertion only. Every pre-existing b
 
 - **One message:** A diagram carries one insight, and that insight is its caption. A passage with several insights gets several diagrams.
 - **Caption test:** The caption has one subject and one relation. A caption that needs "while", "whereas", or "but" holds two insights: split it into two diagrams, or state the one relation that joins both halves.
-- **Connected:** A diagram is one connected structure. Groups that the text compares, pairs, or contrasts connect through a hub node, a labelled edge, or one named outer container.
+- **Connected:** A diagram is one connected structure. Groups that the text compares, pairs, or contrasts connect through a hub node, a labeled edge, or one named outer container.
 - **Faithful structure:** Edges and nesting carry only relations the text states. Nest a container only for stated membership. Draw a tree only for a stated hierarchy. A pool that serves several groups is one node with an edge to each.
 - **Scale:** D2 has no node limit here; use as many nodes as the passage states. Group peers in a container before listing a dozen loose nodes. A passage that describes one whole system with more than about 20 components gets an overview diagram first, with each subsystem as one container or node and edges between subsystems, then detail diagrams that each carry one insight. A single 45-node picture compiles in under a second but is unreadable. Split a diagram when it holds two insights or when a reader cannot take it in at a glance, but never split below an insight: a diagram of one edge belongs inside its neighbor. TALA slows on very large graphs, and the helper warns above 40 nodes.
 - **Independence:** A reader who sees only the diagram understands it. Name actors, states, and systems in full inside the labels.
@@ -46,14 +46,14 @@ Pick the pattern from the content type. Each is one connected structure.
 
 | Content                     | Pattern                                                                                                     |
 | :-------------------------- | :---------------------------------------------------------------------------------------------------------- |
-| System architecture         | Nested containers for stated boundaries, one shape per tier, labelled edges between tiers.                  |
+| System architecture         | Nested containers for stated boundaries, one shape per tier, labeled edges between tiers.                   |
 | Flow, pipeline              | One chain from source to consumer with verbs on the edges.                                                  |
 | Message protocol, handshake | `shape: sequence_diagram` with actors in order of first appearance.                                         |
 | Database schema             | `shape: sql_table` per entity when the text names columns, otherwise plain boxes; one edge per foreign key. |
 | Class hierarchy, types      | `shape: class` per type, edges for stated inheritance or composition.                                       |
-| State or lifecycle          | One node per state, labelled edges for transitions, `shape: circle` for a start state.                      |
-| Comparison, alternatives    | Hub: a root naming the thing compared, one edge per option labelled with the condition.                     |
-| Before and after            | Two named containers joined by a labelled "replaced by" edge.                                               |
+| State or lifecycle          | One node per state, labeled edges for transitions, `shape: circle` for a start state.                       |
+| Comparison, alternatives    | Hub: a root naming the thing compared, one edge per option labeled with the condition.                      |
+| Before and after            | Two named containers joined by a labeled "replaced by" edge.                                                |
 | Quantities, timelines       | D2 has no chart grammar. Diagram the structure the text states (stages, owners, groupings).                 |
 
 Reuse the passage's own verbs and figures in labels.

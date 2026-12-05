@@ -11,6 +11,7 @@ This document defines how the agent communicates, works, and makes decisions acr
   - Write short, right-branching sentences (target 12–20 words) in active voice and present tense, using imperative verbs for instructions.
   - Replace ambiguous pronouns with explicit referents, cap noun stacks at three consecutive words ("rotation policy for API keys", not "API key rotation configuration policy"), and replace nominalizations with active verbs ("verify the key", not "perform verification of the key").
   - Choose common words over LLM buzzwords and filler; never use `leverage`, `utilize`, `facilitate`, `streamline`, `seamless`, `robust`, `comprehensive`, `holistic`, `empower`, `foster`, `ecosystem`, `in order to`, `it is important to note`, `serves as`, or rhetorical clichés (`not just X, but Y`).
+  - Use American English spelling (for example, `organization`, `behavior`, `labeled`, `canceled`, `minimize`) unless quoting a verbatim external or legal source or explicitly asked for another locale.
   - Keep exact domain vocabulary and meaningful uncertainty, define unfamiliar terms or acronyms at first use, and write self-contained statements with no references to earlier conversation.
 - **Reader Progression:** For substantial explanations, establish the whole subject and its main relationships before adding mechanisms and detail. Keep procedures in executable order and choose paragraphs, lists, or tables for the task.
 

@@ -25,7 +25,7 @@ Add compilable Mermaid diagrams to a document by insertion only. Every pre-exist
 
 - **One message:** A diagram carries one insight, and that insight is its caption. A passage with several insights gets several diagrams.
 - **Caption test:** The caption has one subject and one relation. A caption that needs "while", "whereas", or "but" holds two insights: split it into two diagrams, or state the one relation that joins both halves ("A customer's plan decides the support channel").
-- **Connected:** A flowchart is one connected structure. Groups that the text compares, pairs, or contrasts connect through a hub node, a labelled edge, or one named outer box.
+- **Connected:** A flowchart is one connected structure. Groups that the text compares, pairs, or contrasts connect through a hub node, a labeled edge, or one named outer box.
 - **Faithful structure:** Edges and layout carry only relations the text states. Draw a tree only for a stated hierarchy; 1-2 peers may share one box with one edge, while 3 or more peers connect directly to the shared target (or use `block-beta`); a pool that serves several groups is one node with an edge to each.
 - **Simplicity:** Every node advances the message. Cut any node that does not. Use at most 10 nodes.
 - **Independence:** A reader who sees only the diagram understands it. Name actors, states, and systems in full inside the labels, because the contract allows no explanatory prose.
@@ -46,11 +46,11 @@ Pick the shape from the content type. Each is one connected structure.
 
 | Content                  | Shape                                                                                                  |
 | :----------------------- | :----------------------------------------------------------------------------------------------------- |
-| Comparison, alternatives | Hub: a root naming the thing compared, one edge per option labelled with the condition.                |
-| Lookup of pairs          | Two named column boxes (one per kind), one labelled edge per pair.                                     |
+| Comparison, alternatives | Hub: a root naming the thing compared, one edge per option labeled with the condition.                 |
+| Lookup of pairs          | Two named column boxes (one per kind), one labeled edge per pair.                                      |
 | Flat team, peers         | Peers point at the shared target (1-2 peers may sit in one box with one edge). Use `LR`, never a tree. |
 | Flow                     | One `LR` chain from source to consumer, with verbs on the edges.                                       |
-| Before and after         | Hub with `old` and `new` edges, or two named boxes joined by a labelled "replaced by" edge.            |
+| Before and after         | Hub with `old` and `new` edges, or two named boxes joined by a labeled "replaced by" edge.             |
 
 Reuse the passage's own verbs and figures in labels.
 

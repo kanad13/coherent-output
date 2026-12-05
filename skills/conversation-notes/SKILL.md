@@ -58,10 +58,9 @@ Execute the following five phases sequentially:
 
 Use selected STE100 and Google developer-documentation principles as plain-language guidance. Treat a Gunning Fog aim near 10 as an informal diagnostic; do not claim a measured score or full conformance without assessment.
 
-- **Active Voice & Affirmative Sentences:** State mechanisms and data flows directly.
-- **Short Sentences:** Restrict sentences to one primary technical idea.
-- **Explicit Terminology:** Define technical terms and acronyms on first use. Use a single consistent word for a given technical concept.
-- **Unambiguous Referents:** Replace ambiguous pronouns with entity names. Use clear pronouns when they improve flow. Remove conversational filler and corporate buzzwords.
+- **Active Voice & Short Right-Branching Sentences:** State mechanisms and data flows directly in 12–20 word sentences (one primary idea per sentence), replacing nominalizations with active verbs.
+- **Explicit Terminology & Noun-Stack Limit:** Define technical terms and acronyms on first use, cap noun stacks at three consecutive words, use consistent terms, and write in American English unless quoting verbatim external sources.
+- **Unambiguous Referents & Zero LLM Slop:** Replace ambiguous pronouns with explicit entity names, and ban LLM buzzwords and filler (`leverage`, `utilize`, `facilitate`, `streamline`, `seamless`, `robust`, `comprehensive`, `holistic`, `empower`, `foster`, `ecosystem`, `in order to`, `it is important to note`, `serves as`, `not just X, but Y`).
 - **Exact Technical Fidelity:** Preserve exact command flags, configuration keys, file paths, code snippets, and error strings verbatim.
 
 ### Phase 5: Completeness & Traceability Audit

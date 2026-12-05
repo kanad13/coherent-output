@@ -48,13 +48,14 @@ Draft every declarative child bullet by applying the following principles:
 - **Voice and Tense:** Use active voice and present tense throughout.
 - **Direct Address:** Address the reader as "you" where appropriate, and use imperative verbs for operational instructions (e.g., "Configure the worker pool", not "The worker pool should be configured").
 - **De-nominalization:** Replace abstract zombie nouns with active verbs (e.g., use "verify the payload" instead of "perform verification of the payload").
-- **Eliminate Bureaucratic Filler:** Strip conversational padding (e.g., replace "in order to" with "to", "it is important to note that" with direct statements, and "utilize" with "use").
+- **Eliminate Bureaucratic Filler & LLM Slop:** Strip conversational padding and LLM buzzwords; never use `leverage`, `utilize`, `facilitate`, `streamline`, `seamless`, `robust`, `comprehensive`, `holistic`, `empower`, `foster`, `ecosystem`, `in order to`, `it is important to note`, `serves as`, or rhetorical clichés (`not just X, but Y`).
+- **American English Spelling:** Use American English (`organization`, `behavior`, `labeled`, `canceled`, `minimize`) unless quoting verbatim external or legal text or asked for another locale.
 
 ### C. Complexity Throttle (Gunning Fog Index \~10 Cadence)
 
 - **Layperson Accessibility:** Calibrate readability for a general technical reader. Use direct, intuitive explanations before introducing technical abstractions.
 - **Neutral Tone:** Eliminate hyperbolic adjectives, speculative buzzwords, and promotional tone. Present engineering facts plainly.
-- **Linear Syntax (Right-Branching):** State the subject and primary action first; place constraints, caveats, and dependencies after the main clause.
+- **Linear Syntax (Right-Branching):** Target 12–20 words per sentence; state the subject and primary action first, placing constraints, caveats, and dependencies after the main clause.
 
 ---
 

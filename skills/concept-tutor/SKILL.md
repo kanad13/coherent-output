@@ -11,7 +11,7 @@ Follow this pedagogical workflow to explain complex technical concepts, bridge k
 
 ## 1. Core Pedagogical Mandates
 
-- **Plain Language:** Use selected STE100 and Google developer-documentation principles: direct verbs, clear references, consistent terms, and definitions at first use. Preserve necessary technical vocabulary and uncertainty. A Gunning Fog aim near 10 is an informal diagnostic; do not claim a score or full compliance without assessment.
+- **Plain Language & Anti-Slop Articulation:** Use selected STE100 and Google developer-documentation principles: short right-branching sentences (12–20 words), active voice, present tense, direct verbs over nominalizations, ≤3-word noun stacks, clear references, consistent terms, American English spelling, and definitions at first use. Ban LLM buzzwords and filler (`leverage`, `utilize`, `facilitate`, `streamline`, `seamless`, `robust`, `comprehensive`, `holistic`, `empower`, `foster`, `ecosystem`, `in order to`, `it is important to note`, `serves as`, `not just X, but Y`). Preserve necessary technical vocabulary and uncertainty. A Gunning Fog aim near 10 is an informal diagnostic; do not claim a score or full compliance without assessment.
 - **Accurate Examples:** Use an analogy only when it helps explain a mechanism. State its limits. Preserve the distinction between verified facts, reasoning, and assumptions.
 
 ---

@@ -15,7 +15,7 @@ Use these terms consistently:
 - **Action:** One concrete, completable step written as a Markdown list item with a checkbox:
   - `- [ ]` = **open action** (still to do)
   - `- [x]` = **complete action** (finished)
-  - `- [-]` = **parked action** (deferred or cancelled, kept in place for reference)
+  - `- [-]` = **parked action** (deferred or canceled, kept in place for reference)
 - **Context bullet:** An indented bullet (`  - ...`) directly beneath an action holding current backstory, constraints, questions, decisions, or outcomes.
 
 **Strict syntax invariant:** Every action must be a Markdown list item starting with `- [ ] `, `- [x] `, or `- [-] `. Never emit bare checkboxes (`[ ]`, `[x]`, `[-]`) without the leading `- `. Indent every context bullet by two spaces directly beneath its parent action (`  - ...`), never at column 0.

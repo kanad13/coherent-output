@@ -30,6 +30,7 @@ Before launching any subagent or generating outputs, record these four items. Do
    - `Task 2 (Boundary Case)`: Edge condition where the instruction must gracefully abstain, preserve assets, or enforce negative constraints.
    - `Task 3 (Adversarial / Stress)`: Ambiguous, malformed, or out-of-distribution input designed to surface failure modes.
    - `Task 4 (Optional)`: Domain-specific regression scenario.
+   - **Unprimed Realism Guard:** Write task prompts as a normal user would without naming the rule under test (for example, ask to draft a guide from rough notes, not "rewrite plainly"). Prompts that prime the target behavior mask real-world forgetting in Control.
 3. **Scoring Checklist:**
    - Define a binary pass/fail rubric per task.
    - Order checks deterministically first (length bounds, exit codes, required strings, format compliance, AST/schema validity).
@@ -46,8 +47,9 @@ Before launching any subagent or generating outputs, record these four items. Do
 - **Isolated Subagents (1 Subagent per Arm):**
   - Spawn exactly one independent subagent per hypothesis arm ($K$ subagents total).
   - Provide each subagent only its assigned arm variant and the full benchmark battery.
+  - **Zero Context Leakage:** Include in each arm's prompt only the instructions and skills that would actually load for that task. Never place an inactive skill's full body inside an arm's context when testing whether global instructions work without it.
   - Never disclose the hypothesis, other candidate arms, scoring rubrics, or Control identity to the subagent.
-  - Subagents execute all battery tasks in isolation and write raw responses to temporary scratch files outside the repository checkout (such as `.scratch/ab-trial-<id>/arm-<k>/task-<m>.txt`).
+  - Subagents execute all battery tasks in isolation and write raw responses to temporary scratch files outside the repository checkout (such as `.scratch/ab-trial-<id>/arm-<k>/task-<m>.txt`), or return clearly delimited raw outputs in their replies when host sandboxes block writing to a parent's scratch path.
 - **Single-Agent Fallback:** When the host environment does not support subagents, execute arms sequentially in separate temporary scratch directories, wiping working memory between arms to prevent context pollution.
 - **Blinding:** Assign each output a random anonymous hash ID (`run-a1`, `run-b2`, etc.). Retain the hash-to-arm lookup map privately in coordinator memory away from the evaluation step.
 
