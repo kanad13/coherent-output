@@ -70,10 +70,10 @@ Decouple completely from the raw draft's original disarrayed sentence order:
 
 Draft three distinct, copy-ready emails using selected STE100 and Google developer-documentation principles. Treat a Gunning Fog aim near 10 as an informal diagnostic; do not claim measured readability or full standards conformance. Keep the recipient's tone and genuine uncertainty.
 
-- Write short, active, right-branching sentences (target 12–20 words) in present tense where appropriate, limiting each sentence to one main idea.
+- Put one main idea in each active, right-branching sentence in present tense where appropriate (actor and action first, caveats after, explicit causal links). Vary length for rhythm (most sentences under 25 words) and split multi-clause tangles instead of dropping qualifiers.
 - Cap noun stacks at three consecutive words and replace nominalizations with direct verbs ("verify the quote", not "perform verification of the quote").
 - Define unfamiliar terms, replace ambiguous references, and use American English spelling unless the sender or recipient context requires another locale.
-- Ban LLM buzzwords and filler (`leverage`, `utilize`, `facilitate`, `streamline`, `seamless`, `robust`, `comprehensive`, `holistic`, `empower`, `foster`, `ecosystem`, `in order to`, `it is important to note`, `serves as`, `not just X, but Y`), corporate clichés, and passive evasions.
+- Choose concrete verbs and measurable claims over corporate clichés, passive evasions, and AI filler: write `use` rather than `utilize`, `to` rather than `in order to`, and state the exact guarantee instead of vague praise (`robust`, `seamless`). Keep any word carrying an exact technical meaning in its field.
 
 Keep each email concise and copy-ready. Use ordinary paragraphs or appropriate bullets; do not impose a layered-document template or the cognitive-clarity-refactor bullet hierarchy. No sibling skill is required for this workflow.
 

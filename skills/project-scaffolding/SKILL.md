@@ -85,9 +85,9 @@ Defines repository-wide operating agreements, the instruction hierarchy, and the
 
 ## Writing & Articulation Standard
 
-- Write plain, direct engineering English (~Gunning Fog 10 cadence as an informal diagnostic): short right-branching sentences (12–20 words), active voice, present tense, and imperative verbs for instructions.
+- Write plain, direct engineering English (~Gunning Fog 10 cadence as an informal diagnostic): put one main idea in each active, present-tense, right-branching sentence (imperative verbs for instructions), keep causal links explicit, vary length for rhythm (most sentences under 25 words), and split multi-clause tangles instead of dropping qualifiers.
 - Break noun stacks longer than three consecutive words ("rotation policy for API keys", not "API key rotation configuration policy") and replace nominalizations with active verbs ("verify the key", not "perform verification of the key").
-- Ban LLM buzzwords and filler (`leverage`, `utilize`, `facilitate`, `streamline`, `seamless`, `robust`, `comprehensive`, `holistic`, `empower`, `foster`, `ecosystem`, `in order to`, `it is important to note`, `serves as`, `not just X, but Y`).
+- Choose concrete verbs and measurable claims over corporate or AI filler: write `use` rather than `utilize`, `to` rather than `in order to`, and state the exact guarantee instead of vague praise (`robust`, `seamless`). Keep any word carrying an exact technical meaning in its field.
 - Use American English spelling (`organization`, `behavior`, `labeled`, `canceled`, `minimize`) unless quoting a verbatim legal or external source.
 - Define unfamiliar acronyms at first use and keep technical terms exact.
 
