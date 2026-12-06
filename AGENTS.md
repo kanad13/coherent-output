@@ -11,9 +11,11 @@ This repository is the source for the user's global agent setup. It is not an ap
 | [adapters/](adapters/README.md)                  | Per-application link maps, hook templates, and the shared edit checker. |
 | [scripts/](scripts/README.md)                    | Installer (`deploy.py`), tests, and `verify.sh`.                        |
 | [docs/skills.md](docs/skills.md)                 | Skill authoring contract, maintenance steps, and the skill inventory.   |
+| [docs/decisions.md](docs/decisions.md)           | Repository context and active architectural decisions (`ADR-010`+).     |
 
 ## Rules for changes
 
+- **Before architectural, layout, or policy changes:** read [docs/decisions.md](docs/decisions.md) and check each `Revisit when` trigger before reopening settled choices. Update or replace affected ADRs in place when a rule changes.
 - **Editing a skill:** read the authoring contract in [docs/skills.md](docs/skills.md#2-skill-authoring-contract) first. Keep frontmatter to flat `name` and `description`; the installer rejects anything else. Add new skills to the inventory table in the same change.
 - **Adding or removing a reference between skills:** update the call-graph table in [docs/skills.md](docs/skills.md#4-routing-and-call-graph) in the same change. The installer refuses a table that disagrees with the skill texts.
 - **Editing `instructions/global.md`:** this changes every application on every machine. Codex and Claude Code receive a generated copy, so the change takes effect only after `./scripts/deploy.sh`. Antigravity links to the file directly.

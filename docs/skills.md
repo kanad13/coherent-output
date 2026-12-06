@@ -42,7 +42,15 @@ The open specification permits optional fields, including license, compatibility
 
 ### Shared writing policy
 
-Use selected STE100 and Google developer-documentation principles: one main idea per active, present-tense, right-branching sentence (state actor and action first, place caveats after, keep causal links explicit, vary length with most sentences under 25 words, and split multi-clause tangles instead of dropping qualifiers), direct verbs over nominalizations ("verify the key", not "perform verification of the key"), clear references, ≤3-word noun stacks, consistent terms, American English spelling (unless quoting a verbatim legal/external source or asked for another locale), and definitions at first use. Choose concrete verbs and measurable claims over corporate or AI filler: write `use` rather than `utilize`, `to` rather than `in order to`, and state the exact guarantee (for example, "survives a node crash") instead of vague praise (`robust`, `seamless`). Preserve any term carrying an exact domain meaning, along with facts, commitments, uncertainty, and protected assets. Treat a Gunning Fog aim near 10 as an informal diagnostic. Claim a measured score only with a stated assessment method; these instructions do not establish full ASD-STE100 conformance.
+Use selected STE100 and Google developer-documentation principles across all prose:
+
+- Put one main idea in each active, present-tense, right-branching sentence: state the actor and action first, place caveats after, and keep causal links explicit. Vary length for rhythm (most sentences under 25 words) and split multi-clause tangles instead of dropping qualifiers.
+- Use direct verbs over nominalizations ("verify the key", not "perform verification of the key"), clear references, ≤3-word noun stacks, consistent terms, and definitions at first use.
+- Use American English spelling unless quoting a verbatim legal or external source or asked for another locale.
+- Choose concrete verbs and measurable claims over corporate or AI filler: write `use` rather than `utilize`, `to` rather than `in order to`, and state the exact guarantee (for example, "survives a node crash") instead of vague praise (`robust`, `seamless`).
+- Preserve any term carrying an exact domain meaning, along with facts, commitments, uncertainty, and protected assets.
+
+Treat a Gunning Fog aim near 10 as an informal diagnostic. Claim a measured score only with a stated assessment method; these instructions do not establish full ASD-STE100 conformance.
 
 Write every instruction, example, and statement so that a reader with no memory of earlier work understands it. A new session, a different agent, or a new maintainer sees only the file. Name things in full instead of pointing at prior conversation ("as discussed", "the earlier change"). Use examples from common domains that a stranger can follow. Match the file's audience: text installed for every project (such as the global instructions) uses no jargon from this repository, while a document about this repository may use its terms. Record history in commit messages, not in the text.
 
@@ -187,7 +195,15 @@ Rules that every skill follows:
 | [articulation-review](../skills/articulation-review/SKILL.md)               | workflow | worth-the-squeeze              | web-research, cognitive-clarity-refactor, progressive-documentation, markdown-audit, commit-scribe | none                                            | Review with three options per issue, then final text                                                    |
 | [session-retrospective](../skills/session-retrospective/SKILL.md)           | workflow | none                           | commit-scribe                                                                                      | conversation-notes, ab-trial                    | Friction/root-cause table, ranked proposals, emergent patterns, validated wins, prune list, Gist update |
 
-`./scripts/deploy.sh` reads this table. It fails when a listed skill does not exist, when the graph has a cycle, when a workflow is called, when a lens calls a workflow, when a lens with calls lacks a callee-mode line, or when a skill's text names another skill that its row does not list (or lists one it never names). Edit the row in the same change that adds or removes a reference.
+`./scripts/deploy.sh` reads this table and fails on any of these mismatches:
+
+- A listed skill does not exist.
+- The call graph contains a cycle.
+- A workflow is listed as a callee by any skill.
+- A lens with calls omits a `Callee mode` line.
+- A skill's text names another skill missing from its row, or its row lists a skill never named in its text.
+
+Edit the row in the same change that adds or removes a reference.
 
 ## 5. Maintenance and validation
 

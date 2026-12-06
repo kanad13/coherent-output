@@ -142,7 +142,8 @@ Native delivery is confirmed in live sessions for Codex and Claude Code: skills 
 | [instructions/](instructions/global.md) | Template for the global instructions installed into every agent   |
 | [AGENTS.md](AGENTS.md)                  | Rules for working on this repository                              |
 | [skills/](docs/skills.md)               | Skill folders; [docs/skills.md](docs/skills.md) has the inventory |
-| [docs/](docs/skills.md)                 | Skill authoring contract and maintenance steps                    |
+| [docs/skills.md](docs/skills.md)        | Skill authoring contract, call graph, and maintenance steps       |
+| [docs/decisions.md](docs/decisions.md)  | Repository context and active architectural decisions             |
 | [adapters/](adapters/README.md)         | Per-agent link maps, hook templates, and the shared checker       |
 | [scripts/](scripts/README.md)           | Installer, tests, and the verification runner                     |
 | [rules/](rules/)                        | Optional scoped policies (none written yet)                       |
