@@ -19,7 +19,7 @@ Help the user elevate document clarity, logical sequencing, and structural ergon
 - Treat annotations that start with "[LOOKOUT" as user feedback, including "[LOOKOUT: ...]".
 - Steelman each comment: explain what the user wants the reader to understand, what currently obstructs that understanding, and what a successful revision must achieve.
 - If there are no annotations, use the user's stated concerns and accepted feedback from the conversation to review each bullet and section. Identify additional issues through judgment, with evidence from the text.
-- Turn compound concerns into atomic, positive writing instructions. Give each issue a stable identifier and record its affected passage and acceptance criteria—the checks that show the revision meets the user's concern—in a working inventory outside the final document.
+- Turn compound concerns into atomic, positive writing instructions. Give each issue a stable identifier and record its affected passage and acceptance criteria (the checks that show the revision meets the user's concern) in a working inventory outside the final document.
 - Audit the full document for the same underlying problem before drafting. Extend a clarity principle where it applies; keep a scenario-specific preference local to that scenario.
 - Read later feedback as a refinement of the earlier choice. For example, if the user selects an option and requests a shorter second sentence, apply that option with the requested sentence change.
 
@@ -28,6 +28,7 @@ Useful inventory instructions include:
 - Explain a technical concept's practical meaning and why it matters to the reader before implementation detail. Add a short, familiar analogy or example when it makes the concept easier to understand. Keep the explanation simple using only familiar terms.
 - At first use in the file, place a short, plain-language explanation beside an unfamiliar term or acronym. Explain only what the reader needs for the passage. Use familiar words and leave secondary details for later. Explain the term once per file unless the user requests repetition.
 - Explain why a decision matters and state the conditions under which a mechanism or action applies.
+- Flag rhetorical LLM slop and melodramatic framing for direct rewrites: foil or hidden-truth setups ("Three costs get skipped", "hides/masks the real", "sounds simple on paper"), negation-contrast formulas ("not X, but Y", "isn't X; it's Y", "less X, more Y"), teaser colons ("The main takeaway is simple:"), hypothetical stage-setting ("Ask X, and Y"), dramatic pivots or clichés ("flips X from A to B", "heavy lifting"), and em-dash interrupters. Keep negation for literal factual boundaries and preserve exact domain terms.
 - Match structure to the artifact. For a substantial explanation, establish the whole subject and main relationships before adding mechanisms and detail; each revisit must add understanding. The progressive-documentation skill can help if available. Use cognitive-clarity-refactor for dense Markdown that needs its bullet hierarchy, with single-thought child bullets and useful decision tables. Preserve paragraphs, procedures, and required templates where appropriate.
 
 ## 3. Decide Which Changes Add Value
@@ -47,9 +48,9 @@ Useful inventory instructions include:
 
 ```markdown
 - Original passage [LOOKOUT: user concern]
-  - [R01 · Option 01 — First alternative.]
-  - [R01 · Option 02 — Second alternative.]
-  - [R01 · Option 03 — Third alternative.]
+  - [R01 · Option 01 - First alternative.]
+  - [R01 · Option 02 - Second alternative.]
+  - [R01 · Option 03 - Third alternative.]
 ```
 
 - When there is no comment, add a brief "[LOOKOUT: ...]" concern before the options. Identify the exact span for a multi-bullet replacement. Follow the document's stated nesting limit; otherwise use at most three list levels. Put longer replacements in labeled blocks beside the affected span.

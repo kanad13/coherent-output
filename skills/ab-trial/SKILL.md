@@ -28,7 +28,7 @@ Before launching any subagent or generating outputs, record these four items. Do
 2. **Benchmark Test Battery (3 to 4 Tasks):**
    - `Task 1 (Happy Path)`: Typical input representing core workflow.
    - `Task 2 (Boundary Case)`: Edge condition where the instruction must gracefully abstain, preserve assets, or enforce negative constraints.
-   - `Task 3 (Adversarial / Stress)`: Ambiguous, malformed, or out-of-distribution input designed to surface failure modes.
+   - `Task 3 (Adversarial / Stress)`: Ambiguous, malformed, or out-of-distribution input designed to surface failure modes. When evaluating writing or editorial directives, include an unprimed revision of flawed existing text rather than relying on greenfield drafting alone, because greenfield tasks mask revision-time softening and paraphrase leaks.
    - `Task 4 (Optional)`: Domain-specific regression scenario.
    - **Unprimed Realism Guard:** Write task prompts as a normal user would without naming the rule under test (for example, ask to draft a guide from rough notes, not "rewrite plainly"). Prompts that prime the target behavior mask real-world forgetting in Control.
 3. **Scoring Checklist:**
