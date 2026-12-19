@@ -200,11 +200,12 @@ Rules that every skill follows:
 
 `./scripts/deploy.sh` reads this table and fails on any of these mismatches:
 
-- A listed skill does not exist.
-- The call graph contains a cycle.
-- A workflow is listed as a callee by any skill.
+- A listed skill does not exist, or a skill lists itself.
+- The call graph contains a cycle (`Rubric sources` entries do not create call edges).
+- A workflow is listed as a callee by any skill (`Rubric sources` allows both lenses and workflows).
 - A lens with calls omits a `Callee mode` line.
 - A skill's text names another skill missing from its row, or its row lists a skill never named in its text.
+- The `Rubric sources` column is missing from the table header.
 
 Edit the row in the same change that adds or removes a reference.
 

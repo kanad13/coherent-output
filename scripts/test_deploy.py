@@ -483,6 +483,16 @@ class DeploymentTests(unittest.TestCase):
         result = self.run_deploy("--dry-run", status=1)
         self.assertIn("rubric sources", result.stderr.lower())
 
+    def test_graph_rubric_sources_do_not_create_cycles_or_require_callee_mode(self):
+        """Mutual rubric-source references stay acyclic and do not require Callee mode."""
+        evergreen = self.repo / "skills/repo-evergreen-sync/SKILL.md"
+        evergreen.write_text(evergreen.read_text() + "\nCompare criteria with cold-audit.\n")
+        self.edit_graph_cell("repo-evergreen-sync", "Rubric sources", "cold-audit")
+        commit_scribe = self.repo / "skills/commit-scribe/SKILL.md"
+        commit_scribe.write_text(commit_scribe.read_text() + "\nCheck wording against cold-audit.\n")
+        self.edit_graph_cell("commit-scribe", "Rubric sources", "cold-audit")
+        self.run_deploy("--dry-run")
+
 
 if __name__ == "__main__":
     unittest.main()
