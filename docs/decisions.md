@@ -69,6 +69,8 @@ Keep [cognitive-clarity-refactor](../skills/cognitive-clarity-refactor/SKILL.md)
 
 Restrict every `SKILL.md` frontmatter block to flat, single-line `name` and `description` fields validated by [deploy.py](../scripts/deploy.py). Record every inter-skill reference in the call-graph table in [docs/skills.md](skills.md#4-routing-and-call-graph), enforce a one-edge lens call depth with `Callee mode` lines, and fail deployment whenever skill prose disagrees with the table.
 
+Keep a non-invoking `Rubric sources` column alongside `Required calls`, `Optional calls`, and `Redirects`. Entries in `Rubric sources` name skills (lenses or workflows) whose narrow verification criteria a workflow reads to brief isolated auditors without invoking those skills as callees; [deploy.py](../scripts/deploy.py) validates their existence, absence of self-reference, and bidirectional text-vs-table symmetry while leaving call cycles and the no-called-workflows invariant intact.
+
 ### Rejected approaches
 
 - `Nested or multi-field YAML frontmatter (version, metadata, allowed-tools)`: Adds parser surface area and host-compatibility drift without improving skill discovery across Claude Code, Codex, and Antigravity.

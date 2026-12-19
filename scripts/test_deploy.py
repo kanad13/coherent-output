@@ -453,6 +453,36 @@ class DeploymentTests(unittest.TestCase):
         document.write_text("\n".join(line for line in document.read_text().splitlines() if not line.startswith("| [grill-me]")) + "\n")
         self.assert_graph_refused("grill-me: missing from the call-graph table")
 
+    def test_graph_allows_rubric_sources_from_workflows_and_lenses(self):
+        """A workflow may read rubric criteria from both lenses and workflows without creating call edges."""
+        self.run_deploy("--dry-run")
+        skill = self.repo / "skills/grill-me/SKILL.md"
+        skill.write_text(skill.read_text() + "\nExtract check criteria from repo-evergreen-sync and test-strategist.\n")
+        self.edit_graph_cell("grill-me", "Rubric sources", "repo-evergreen-sync, test-strategist")
+        self.run_deploy("--dry-run")
+
+    def test_graph_rejects_unknown_rubric_source(self):
+        """A rubric source with no skill folder stops preflight."""
+        self.edit_graph_cell("cold-audit", "Rubric sources", "test-strategist, ghost-rubric")
+        self.assert_graph_refused("cold-audit: references unknown skill 'ghost-rubric'")
+
+    def test_graph_rejects_stale_rubric_source(self):
+        """A rubric source listed in the table but absent from skill prose is refused."""
+        self.edit_graph_cell("commit-scribe", "Rubric sources", "web-research")
+        self.assert_graph_refused("commit-scribe: table lists 'web-research' but the text never names it")
+
+    def test_graph_rejects_self_rubric_source(self):
+        """A skill cannot list itself as a rubric source."""
+        self.edit_graph_cell("cold-audit", "Rubric sources", "cold-audit, test-strategist")
+        self.assert_graph_refused("cold-audit: lists itself")
+
+    def test_graph_rejects_missing_rubric_sources_column(self):
+        """Removing the Rubric sources header column causes parser failure."""
+        document = self.repo / "docs/skills.md"
+        document.write_text(document.read_text().replace("Rubric sources", "Other notes"))
+        result = self.run_deploy("--dry-run", status=1)
+        self.assertIn("rubric sources", result.stderr.lower())
+
 
 if __name__ == "__main__":
     unittest.main()

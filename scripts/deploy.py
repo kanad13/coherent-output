@@ -336,16 +336,17 @@ def parse_skill_graph(doc_text):
 
     Args:
         doc_text: Markdown text that holds a table with Skill, Role, Required calls,
-            Optional calls, and Redirects columns.
+            Optional calls, Redirects, and Rubric sources columns.
 
     Returns:
-        A dict mapping each skill name to ``{"role", "required", "optional", "redirects"}``.
+        A dict mapping each skill name to ``{"role", "required", "optional",
+        "redirects", "rubric_sources"}``.
 
     Raises:
         ValueError: The table or one of its columns is missing, or a skill repeats.
     """
     lines = doc_text.splitlines()
-    wanted = ("skill", "role", "required calls", "optional calls", "redirects")
+    wanted = ("skill", "role", "required calls", "optional calls", "redirects", "rubric sources")
     for index, line in enumerate(lines):
         cells = [cell.strip().lower() for cell in line.strip().strip("|").split("|")]
         if line.lstrip().startswith("|") and all(name in cells for name in wanted):
@@ -372,6 +373,7 @@ def parse_skill_graph(doc_text):
             "required": names(cells[columns["required calls"]]),
             "optional": names(cells[columns["optional calls"]]),
             "redirects": names(cells[columns["redirects"]]),
+            "rubric_sources": names(cells[columns["rubric sources"]]),
         }
     return graph
 
@@ -382,6 +384,9 @@ def skill_graph_problems(graph, skill_texts):
     Static checks stand in for runtime depth control: acyclic edges, workflows that
     are never callees, and a callee-mode line in every lens that calls others
     together guarantee that a chain stops one edge from the skill the user invoked.
+    ``Rubric sources`` is validated for existence, no self-reference, and text-vs-table
+    symmetry without creating call edges, so workflows may extract narrow check
+    criteria from lenses or other workflows without violating acyclic execution.
 
     Args:
         graph: Result of ``parse_skill_graph``.
@@ -400,7 +405,7 @@ def skill_graph_problems(graph, skill_texts):
         if entry["role"] not in ("lens", "workflow"):
             problems.append(f"{name}: role must be lens or workflow, not '{entry['role']}'")
         calls = entry["required"] + entry["optional"]
-        listed = set(calls) | set(entry["redirects"])
+        listed = set(calls) | set(entry["redirects"]) | set(entry["rubric_sources"])
         for callee in sorted(listed):
             if callee == name:
                 problems.append(f"{name}: lists itself")
