@@ -463,8 +463,8 @@ class DeploymentTests(unittest.TestCase):
 
     def test_graph_rejects_unknown_rubric_source(self):
         """A rubric source with no skill folder stops preflight."""
-        self.edit_graph_cell("cold-audit", "Rubric sources", "test-strategist, ghost-rubric")
-        self.assert_graph_refused("cold-audit: references unknown skill 'ghost-rubric'")
+        self.edit_graph_cell("commit-scribe", "Rubric sources", "ghost-rubric")
+        self.assert_graph_refused("commit-scribe: references unknown skill 'ghost-rubric'")
 
     def test_graph_rejects_stale_rubric_source(self):
         """A rubric source listed in the table but absent from skill prose is refused."""
@@ -473,15 +473,44 @@ class DeploymentTests(unittest.TestCase):
 
     def test_graph_rejects_self_rubric_source(self):
         """A skill cannot list itself as a rubric source."""
-        self.edit_graph_cell("cold-audit", "Rubric sources", "cold-audit, test-strategist")
-        self.assert_graph_refused("cold-audit: lists itself")
+        self.edit_graph_cell("commit-scribe", "Rubric sources", "commit-scribe")
+        self.assert_graph_refused("commit-scribe: lists itself")
+
+    def test_graph_rejects_undeclared_rubric_source_mention(self):
+        """Naming a rubric source in skill text without listing it in the table stops preflight."""
+        skill = self.repo / "skills/commit-scribe/SKILL.md"
+        skill.write_text(skill.read_text() + "\nExtract check criteria from web-research.\n")
+        self.assert_graph_refused("commit-scribe: text names 'web-research' but its table row does not list it")
 
     def test_graph_rejects_missing_rubric_sources_column(self):
         """Removing the Rubric sources header column causes parser failure."""
         document = self.repo / "docs/skills.md"
-        document.write_text(document.read_text().replace("Rubric sources", "Other notes"))
+        lines = document.read_text().splitlines()
+        for number, line in enumerate(lines):
+            if line.lstrip().startswith("|") and "Rubric sources" in line and "Optional calls" in line:
+                lines[number] = line.replace("Rubric sources", "Other notes")
+                break
+        document.write_text("\n".join(lines) + "\n")
         result = self.run_deploy("--dry-run", status=1)
-        self.assertIn("rubric sources", result.stderr.lower())
+        self.assertIn(
+            "docs/skills.md has no call-graph table with columns: skill, role, required calls, optional calls, redirects, rubric sources",
+            result.stderr,
+        )
+
+    def test_graph_rejects_short_table_row(self):
+        """A call-graph row with fewer cells than required raises ValueError instead of IndexError."""
+        document = self.repo / "docs/skills.md"
+        lines = document.read_text().splitlines()
+        in_graph = False
+        for number, line in enumerate(lines):
+            if line.lstrip().startswith("|") and "Rubric sources" in line and "Optional calls" in line:
+                in_graph = True
+            elif in_graph and line.startswith("| [commit-scribe]"):
+                lines[number] = "| [commit-scribe](../skills/commit-scribe/SKILL.md) | lens | none | none | none |"
+                break
+        document.write_text("\n".join(lines) + "\n")
+        result = self.run_deploy("--dry-run", status=1)
+        self.assertIn("call-graph row with too few columns", result.stderr)
 
     def test_graph_rubric_sources_do_not_create_cycles_or_require_callee_mode(self):
         """Mutual rubric-source references stay acyclic and do not require Callee mode."""

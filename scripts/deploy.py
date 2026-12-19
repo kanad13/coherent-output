@@ -360,10 +360,13 @@ def parse_skill_graph(doc_text):
         return [] if cell.lower() in ("", "none", "-", "\u2014") else [item.strip() for item in cell.split(",")]
 
     graph = {}
+    required_width = max(columns.values()) + 1
     for line in lines[index + 2:]:
         if not line.lstrip().startswith("|"):
             break
         cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if len(cells) < required_width:
+            raise ValueError(f"{GRAPH_DOC} has a call-graph row with too few columns: {line}")
         link = re.match(r"\[([^\]]+)\]", cells[columns["skill"]])
         skill = link.group(1) if link else cells[columns["skill"]]
         if skill in graph:
