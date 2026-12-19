@@ -37,14 +37,14 @@ Spawn one independent subagent per selected check on the host's cheapest, smalle
 
 - **Ephemeral sandboxes:** Give every executable or mutating check its own isolated workspace outside the repo (`git worktree add --detach <tmp> HEAD`, or a `mktemp -d` copy without Git). You may symlink unmodified dependency folders (`node_modules`, `.venv`) when commands need them, since symlinks stay writable on POSIX; forbid installing, upgrading, or modifying linked dependencies (or copy them when a check mutates dependencies). Pure text searches may run read-only.
 - **Outside-sandbox ban:** Mutate freely inside the sandbox. Never write to the real home directory, remote Git origins, live databases, or external services.
-- **Zero-rationale briefs:** State only the target paths or commands, the single hypothesis to try to break, the sliced rubric criteria, and the required proof format. Strip all author excuses, history, and reassurance.
+- **Zero-rationale briefs:** State only the exact absolute sandbox path, target paths or commands, the single hypothesis to break, sliced rubric criteria, and required proof format. Require every auditor to `cd` into its sandbox before running commands, and strip all author excuses, history, and reassurance.
 - **Sliced rubrics only:** When a named rubric skill is installed, read its `SKILL.md` and copy only the narrow check criteria or helper command needed. Never paste full workflow playbooks, editing protocols, or commit rules (such as `commit-scribe`). When a named rubric skill is absent, use the inline criteria from Section 2 and note that fallback in the brief.
 - **Required evidence:** Require every auditor to return four fields:
   - `Status`: `PASS`, `FAIL`, or `BLOCKED`.
   - `Location`: exact `file:line` or command.
   - `Evidence`: exact command, exit code, raw output, or verbatim quote.
   - `Attempted Disproof`: the exact probe run to try to break the check (mandatory on `PASS` so vacuous reviews stand out).
-- **Mandatory teardown:** Remove every temporary worktree and directory (`git worktree remove --force <tmp>` and `rm -rf <tmp>`) after collecting reports. Confirm live `git status` did not change.
+- **Mandatory teardown:** Remove each temporary worktree with a standalone `git worktree remove --force <tmp>` command after collecting reports; do not bundle `rm -rf` or other commands into the same shell call. Use a separate `rm -rf <tmp>` only for non-Git `mktemp -d` copies, then confirm `git worktree list` shows only the main checkout and live `git status` did not change.
 
 ## 4. Harmonize, Break Ties, and Repair
 
