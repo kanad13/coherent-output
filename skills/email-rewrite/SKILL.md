@@ -74,6 +74,7 @@ Draft three distinct, copy-ready emails using selected STE100 and Google develop
 - Cap noun stacks at three consecutive words and replace nominalizations with direct verbs ("verify the quote", not "perform verification of the quote").
 - Define unfamiliar terms, replace ambiguous references, and use American English spelling unless the sender or recipient context requires another locale.
 - Choose concrete verbs and measurable claims over corporate clichés, passive evasions, and AI filler: write `use` rather than `utilize`, `to` rather than `in order to`, and state the exact guarantee instead of vague praise (`robust`, `seamless`). Keep any word carrying an exact technical meaning in its field.
+- State points directly without rhetorical framing: cut setup sentences ("with this we can...", "looks simple on paper"), negation-contrast formulas ("not just X, but Y", "isn't X; it's Y"), ornamental metaphors, and em-dash interrupters. Keep negation for literal factual boundaries.
 
 Keep each email concise and copy-ready. Use ordinary paragraphs or appropriate bullets; do not impose a layered-document template or the cognitive-clarity-refactor bullet hierarchy. No sibling skill is required for this workflow.
 

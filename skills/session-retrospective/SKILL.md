@@ -45,7 +45,7 @@ Audit the conversation to extract where and why execution diverged from user int
 
 Personal standing guidelines live in a private GitHub Gist named `agent-standing-guidelines.md` so personal defaults stay separate from public skill repositories (optional prerequisite: `gh` CLI authenticated with the `gist` OAuth scope).
 
-1. **Audit first—do not stall on Turn 1:** Never block the transcript audit waiting for Gist consent.
+1. **Audit first (do not stall on Turn 1):** Never block the transcript audit waiting for Gist consent.
    - **If the user already approved Gist access in the prompt:** Read the private Gist read-only before Section 4 so you can reconcile against existing guidelines immediately (steps below).
    - **If the user declined Gist access:** Never run `gh` commands. Run Section 4 directly and label any Standing Guideline proposals `(Standing-guideline sync skipped by user choice — copy-only)`.
    - **If the user did not state a Gist preference:** Run the read-only transcript audit and present Section 4 immediately without touching `gh`. Only if Section 4 proposes a Standing Guideline (or needs Gist reconciliation), ask at the end of Section 4 whether to read/reconcile and update `agent-standing-guidelines.md` via `gh`, or keep those rules copy-only.

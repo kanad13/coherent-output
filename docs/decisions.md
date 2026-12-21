@@ -2,47 +2,50 @@
 
 ## Project Context
 
-- **Repository role:** This repository is the single source for global instructions, portable skills, and post-edit hooks installed into Claude Code, Codex, and Antigravity. It is not a standalone application.
-- **Distribution channels:** Machines with a local clone install via `./scripts/deploy.sh`, and external projects copy individual skills from `skills/<name>/SKILL.md` via the Vercel Skills CLI.
-- **Verification contract:** Automated checks run through `./scripts/verify.sh` (installed-state drift, isolated-home behavior tests, Prettier formatting, and Mermaid compilation). Behavioral changes to instructions or skills also require controlled trials as described in [scripts/README.md](../scripts/README.md#3-verification-strategy).
+- **Repository role:** This repository is the single source for global instructions, portable skills, and post-edit hooks for Claude Code, Codex, and Antigravity. It is not a standalone application.
+- **Distribution channels:** Local clones deploy through `./scripts/deploy.sh`. External projects install individual skills from `skills/<name>/SKILL.md` through the Vercel Skills CLI.
+- **Verification contract:** `./scripts/verify.sh` checks installed-state drift, isolated-home behavior tests, Prettier formatting, and Mermaid compilation. Behavioral changes to instructions or skills also require isolated trials per [scripts/README.md](../scripts/README.md#3-verification-strategy).
 
-**Revisit context when:** A newly supported agent host requires a different packaging layout, or the repository drops support for either local multi-host deployment or portable Skills CLI distribution.
-
----
-
-## ADR-010 - Standard unnumbered top-level paths
-
-### Selected approach
-
-Keep top-level directories unnumbered (`instructions/`, `skills/`, `adapters/`, `scripts/`, `docs/`, `rules/`) and keep portable skill bundles free of repository governance files (`README.md`, `AGENTS.md`). Store cross-repository architectural decisions in this file (`docs/decisions.md`) rather than renaming directories to the ten-step numbered layout in [project-scaffolding](../skills/project-scaffolding/SKILL.md).
-
-### Rejected approaches
-
-- `Full ten-step numbered layout (010-docs/, 020-instructions/, 030-skills/, 090-tests/)`: Renaming `skills/` breaks Skills CLI discovery conventions (`skills/<name>/SKILL.md`) and breaks existing host symlinks across installed machines (`~/.claude/skills`, `~/.agents/skills`, `~/.gemini/config/skills`). Updating `deploy.py`, host adapters, CI, and tests adds migration churn with zero runtime gain.
-- `Paired README.md and AGENTS.md inside each skill directory`: Extra governance files travel into external projects whenever someone installs a single skill through the Skills CLI, bloating portable skill folders with repository-only rules.
-
-### Revisit when
-
-- The Agent Skills specification or Skills CLI supports custom skill root paths without breaking external installs, and host symlinks are migrated through a versioned installer transition.
+**Revisit context when:** A supported host requires a different packaging layout, or the repository drops either local multi-host deployment or standalone Skills CLI distribution.
 
 ---
 
-## ADR-020 - Structural writing policy with soft ceiling and domain-scoped anti-slop
+## ADR-010 - Unnumbered top-level paths and lean skill bundles
 
 ### Selected approach
 
-Define plain-language writing in [instructions/global.md](../instructions/global.md) and [docs/skills.md](skills.md#shared-writing-policy) through structural right-branching rules (one main idea per active, present-tense sentence; actor and action first; caveats and explicit causal links after) paired with a soft `<25`-word ceiling (`<20` words for procedural steps in [cognitive-clarity-refactor](../skills/cognitive-clarity-refactor/SKILL.md)). Replace long banned-word lists with positive-first guidance, compact contrast swaps (`use` over `utilize`, `to` over `in order to`, concrete guarantees instead of `robust` or `seamless`), and an explicit carve-out preserving exact technical terms.
+Keep top-level directories unnumbered (`instructions/`, `skills/`, `adapters/`, `scripts/`, `docs/`, `rules/`). Keep `skills/<name>/` free of repository-only `README.md` and `AGENTS.md` files, and store repository decisions in this file (`docs/decisions.md`).
 
 ### Rejected approaches
 
-- `Hard 12-20 word sentence cap`: Forces monotone staccato cadence, detaches causal links, and splits single atomic checks into duplicate bullets. Neither ASD-STE100 (20 words procedural, 25 descriptive) nor the Google Developer Documentation Style Guide (`<26` words) applies a blanket 20-word cap to explanatory prose.
-- `Drafting guidance with zero word-count anchors`: Controlled A/B/n testing shows removing all numeric bounds lets sentences drift past 25-36 words and raises readability complexity immediately.
-- `Unconditional 15-word "never use" list`: Contradicts the domain-vocabulary rule, causes valid technical terms (`ecosystem`, `robust regression`, `CPU utilization`, `financial leverage`) to be dropped or rewritten awkwardly, and raises negative-constraint risk on lighter models.
-- `Positive-only anti-slop with zero concrete examples`: Relies entirely on model intuition for what counts as filler, producing looser prose on long proposals and higher drift risk on smaller models.
+- `Ten-step numbered top-level layout (010-docs/, 030-skills/)`: Renaming `skills/` breaks Skills CLI discovery (`skills/<name>/SKILL.md`) and breaks existing host symlinks across installed machines.
+- `Paired README.md and AGENTS.md inside each skill folder`: External Skills CLI installs copy those repository-only governance files into target projects.
 
 ### Revisit when
 
-- Controlled A/B/n trials on newer model families show zero-example positive framing matching or beating compact swaps across both flagship and lightweight models, or show sentence-length drift under the `<25`-word soft ceiling.
+- The Agent Skills specification or Skills CLI supports custom skill root paths without breaking external installs, and a versioned installer migrates existing symlinks.
+
+---
+
+## ADR-020 - Structural writing policy with soft ceiling and compact anti-slop
+
+### Selected approach
+
+Define plain-language prose in [instructions/global.md](../instructions/global.md) and [docs/skills.md](skills.md#shared-writing-policy), with synchronized local summaries in portable writing skills. Enforce active right-branching sentences, a soft `<25`-word ceiling (`<20` words for procedural steps in [cognitive-clarity-refactor](../skills/cognitive-clarity-refactor/SKILL.md)), compact lexical swaps, and a compact rhetorical-framing rule. Preserve exact technical terms and literal factual negations.
+
+### Rejected approaches
+
+- `Hard 12-20 word sentence cap`: Forces staccato cadence, detaches causal links, and splits atomic checks into duplicate bullets.
+- `Drafting guidance with zero word-count anchors`: Sentences drift past 25 words and readability complexity rises across long prose.
+- `Unconditional banned-word list`: Conflicts with domain-vocabulary preservation, drops valid technical terms (`CPU utilization`, `robust regression`, `ecosystem`), and raises negative-constraint errors on lighter models.
+- `Positive-only anti-slop with zero examples`: Relies on model intuition alone and produces looser prose on lighter models.
+- `Omitting rhetorical-framing rules from instructions/global.md`: Fast models retain foil setups, negation-contrast formulas, melodramatic wrap-ups, and em-dash interrupters when only lexical filler rules load globally.
+- `Verbose rhetorical-framing rules with multi-sentence rewrite pairs`: Adds global prompt tokens without outperforming the compact rule on fast models.
+
+### Revisit when
+
+- Controlled trials across flagship and lightweight models show zero-example framing matching compact swaps.
+- Controlled trials show sentence-length drift under the `<25`-word ceiling or rhetorical-framing regressions on fast models.
 
 ---
 
@@ -50,16 +53,17 @@ Define plain-language writing in [instructions/global.md](../instructions/global
 
 ### Selected approach
 
-Keep [cognitive-clarity-refactor](../skills/cognitive-clarity-refactor/SKILL.md) as one unified skill combining its strict two-tier bullet hierarchy, plain-language articulation, and chunked long-document assembly. Keep whole-document breadth-first structuring in [progressive-documentation](../skills/progressive-documentation/SKILL.md) so the two skills cooperate without collapsing into one contract.
+Keep [cognitive-clarity-refactor](../skills/cognitive-clarity-refactor/SKILL.md) as one skill owning its two-tier bullet layout, plain-language articulation, and chunked long-document assembly. Keep whole-document breadth-first structuring in [progressive-documentation](../skills/progressive-documentation/SKILL.md) so the two skills cooperate without merging contracts.
 
 ### Rejected approaches
 
-- `Splitting formatting and articulation into two separate skills`: Controlled A/B/n testing shows no quality gain from splitting while breaking chunked assembly and increasing skill-routing friction.
-- `Folding cognitive-clarity-refactor into instructions/global.md`: Bloats the global prompt loaded on every session and imposes a two-tier bullet layout on artifacts that require connected paragraphs, tables, or procedures.
+- `Splitting formatting and articulation into two skills`: Breaks chunked long-document assembly and adds skill-routing friction with no measured quality gain.
+- `Folding cognitive-clarity-refactor into instructions/global.md`: Bloats the global prompt loaded on every session and imposes bullets on prose, tables, and procedures.
 
 ### Revisit when
 
-- A repeatable task needs the two-tier bullet architecture with an incompatible articulation standard, or a controlled A/B/n trial shows a split reduces defect rates on long documents.
+- A recurring task needs the two-tier bullet layout with an incompatible articulation standard.
+- A controlled trial shows splitting the skill lowers defect rates on long documents.
 
 ---
 
@@ -67,18 +71,16 @@ Keep [cognitive-clarity-refactor](../skills/cognitive-clarity-refactor/SKILL.md)
 
 ### Selected approach
 
-Restrict every `SKILL.md` frontmatter block to flat, single-line `name` and `description` fields validated by [deploy.py](../scripts/deploy.py). Record every inter-skill reference in the call-graph table in [docs/skills.md](skills.md#4-routing-and-call-graph), enforce a one-edge lens call depth with `Callee mode` lines, and fail deployment whenever skill prose disagrees with the table.
-
-Keep a non-invoking `Rubric sources` column alongside `Required calls`, `Optional calls`, and `Redirects`. A `Rubric sources` entry names a lens or workflow skill whose verification criteria another skill reads to brief isolated auditors without invoking it as a callee. [deploy.py](../scripts/deploy.py) verifies that each named skill exists, rejects self-references, and enforces text-vs-table symmetry while leaving call cycles and the no-called-workflows rule intact.
+Restrict every `SKILL.md` frontmatter block to flat, single-line `name` and `description` fields validated by [deploy.py](../scripts/deploy.py). Record every inter-skill reference in [docs/skills.md](skills.md#4-routing-and-call-graph) across `Required calls`, `Optional calls`, `Redirects`, and non-invoking `Rubric sources`. Enforce one-edge lens depth (`Callee mode`), forbid call cycles and called workflows, and fail deployment on prose-vs-table drift.
 
 ### Rejected approaches
 
-- `Nested or multi-field YAML frontmatter (version, metadata, allowed-tools)`: Adds parser surface area and host-compatibility drift without improving skill discovery across Claude Code, Codex, and Antigravity.
-- `Unchecked prose references between skills`: Allows hidden cycles, workflow-calling-workflow recursion, and broken optional fallbacks when a single skill is installed standalone.
+- `Nested or multi-field YAML frontmatter (version, metadata, allowed-tools)`: Expands parser surface area and host-compatibility drift without improving skill discovery.
+- `Unchecked prose references between skills`: Allows hidden cycles, workflow-calling-workflow recursion, and broken fallbacks in standalone installs.
 
 ### Revisit when
 
-- Target hosts require an optional frontmatter field for runtime discovery or permissions, and the installer parser and test suite are extended together to validate it.
+- A supported host requires an optional frontmatter field for discovery or permissions, and the installer parser and test suite extend together.
 
 ---
 
@@ -86,17 +88,17 @@ Keep a non-invoking `Rubric sources` column alongside `Required calls`, `Optiona
 
 ### Selected approach
 
-Connect repository sources to each agent host using the narrowest mechanism that respects host ownership (see [adapters/README.md](../adapters/README.md#1-installed-mappings)): symlink shared skills and direct instruction files, generate composed instruction and hook files into ignored `.generated/`, and merge only installer-owned entries into host-managed JSON settings with conflict backups. Test every adapter and installer path against isolated temporary homes.
+Connect repository sources to each host using the narrowest mechanism that respects host ownership ([adapters/README.md](../adapters/README.md#1-installed-mappings)). Symlink shared skills and direct instruction files, generate composed instructions and hooks into ignored `.generated/`, and merge only installer-owned entries into host JSON settings with conflict backups. Test every adapter and installer path against isolated temporary homes.
 
 ### Rejected approaches
 
-- `Copying files directly into home directories without links or drift checks`: Silent divergence between repository edits and active agent sessions across machines.
+- `Copying files into home directories without links or drift checks`: Allows silent divergence between repository edits and active agent sessions.
 - `Overwriting host settings files wholesale`: Destroys unrelated user hooks and settings in `~/.claude/settings.json` and `~/.codex/hooks.json`.
-- `Testing installer behavior against the real user home`: Risks corrupting live agent configurations or masking missing-directory edge cases.
+- `Testing installer behavior against the real user home`: Risks corrupting live configurations and masks missing-directory edge cases.
 
 ### Revisit when
 
-- A host stops following POSIX symlinks for skills or instructions, or changes its hook settings schema so JSON entry merging is no longer safe.
+- A supported host stops following POSIX symlinks or changes its settings schema so JSON entry merging becomes unsafe.
 
 ---
 
@@ -104,13 +106,13 @@ Connect repository sources to each agent host using the narrowest mechanism that
 
 ### Selected approach
 
-Keep `coherent-output` public and free of individual taste or machine-specific preferences. Store personal standing guidelines generated by [session-retrospective](../skills/session-retrospective/SKILL.md) in a private GitHub Gist (`agent-standing-guidelines.md`) updated only with explicit user confirmation.
+Keep `coherent-output` public and free of individual taste or machine-specific preferences. Store personal standing guidelines from [session-retrospective](../skills/session-retrospective/SKILL.md) in a private GitHub Gist (`agent-standing-guidelines.md`), updated only after explicit user confirmation.
 
 ### Rejected approaches
 
 - `Committing personal preferences into instructions/global.md`: Pollutes the portable public baseline with individual workflow habits and private context.
-- `Auto-updating the private Gist without confirmation`: Performs an external state write without explicit approval and risks encoding one-session noise as standing rules.
+- `Auto-updating the private Gist without confirmation`: Writes external state without approval and hardens one-session noise into standing rules.
 
 ### Revisit when
 
-- Personal standing guidelines move to a dedicated private overlay repository supported directly by `deploy.py`.
+- Personal standing guidelines move to a private overlay repository supported directly by `deploy.py`.

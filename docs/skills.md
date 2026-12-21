@@ -48,6 +48,7 @@ Use selected STE100 and Google developer-documentation principles across all pro
 - Use direct verbs over nominalizations ("verify the key", not "perform verification of the key"), clear references, ≤3-word noun stacks, consistent terms, and definitions at first use.
 - Use American English spelling unless quoting a verbatim legal or external source or asked for another locale.
 - Choose concrete verbs and measurable claims over corporate or AI filler: write `use` rather than `utilize`, `to` rather than `in order to`, and state the exact guarantee (for example, "survives a node crash") instead of vague praise (`robust`, `seamless`).
+- State points directly without rhetorical framing: cut setup sentences ("with this we can...", "looks simple on paper"), negation-contrast formulas ("not just X, but Y", "isn't X; it's Y"), ornamental metaphors, and em-dash interrupters. Keep negation for literal factual boundaries.
 - Preserve any term carrying an exact domain meaning, along with facts, commitments, uncertainty, and protected assets.
 
 Treat a Gunning Fog aim near 10 as an informal diagnostic. Claim a measured score only with a stated assessment method; these instructions do not establish full ASD-STE100 conformance.

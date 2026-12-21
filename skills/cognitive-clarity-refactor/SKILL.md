@@ -5,7 +5,7 @@ description: Refactors dense, complex, or disorganized text into scannable, hier
 
 # Cognitive Clarity Refactoring Engine
 
-Execute this protocol to convert high-friction prose into structured, scannable documentation. You will dismantle dense paragraphs into focused bullet clusters, enforce plain-language syntax, and retain all technical specifications, code fences, and architectural decisions verbatim.
+Execute this protocol to convert high-friction prose into structured, scannable documentation. You will split dense paragraphs into focused bullet clusters, enforce plain-language syntax, and retain all technical specifications, code fences, and architectural decisions verbatim.
 
 ---
 
@@ -47,8 +47,9 @@ Draft every declarative child bullet by applying the following principles:
 
 - **Voice and Tense:** Use active voice and present tense throughout.
 - **Direct Address:** Address the reader as "you" where appropriate, and use imperative verbs for operational instructions (e.g., "Configure the worker pool", not "The worker pool should be configured").
-- **De-nominalization:** Replace abstract zombie nouns with active verbs (e.g., use "verify the payload" instead of "perform verification of the payload").
+- **De-nominalization:** Replace abstract nominalizations with active verbs (e.g., use "verify the payload" instead of "perform verification of the payload").
 - **Eliminate Bureaucratic Filler & LLM Slop:** Strip conversational padding and choose concrete verbs and measurable claims over corporate or AI filler: write `use` rather than `utilize`, `to` rather than `in order to`, and state the exact guarantee (for example, "survives a node crash") instead of vague praise (`robust`, `seamless`). Keep any word carrying an exact technical meaning in its field.
+- **Direct Rhetorical Framing:** State points directly without rhetorical framing: cut setup sentences ("with this we can...", "looks simple on paper"), negation-contrast formulas ("not just X, but Y", "isn't X; it's Y"), ornamental metaphors, and em-dash interrupters. Keep negation for literal factual boundaries.
 - **American English Spelling:** Use American English (`organization`, `behavior`, `labeled`, `canceled`, `minimize`) unless quoting verbatim external or legal text or asked for another locale.
 
 ### C. Complexity Throttle (Gunning Fog Index \~10 Cadence)
@@ -65,7 +66,7 @@ Execute refactoring using this three-phase operational pipeline. For files excee
 
 ### Phase 1: Pre-Flight Ingestion & Asset Isolation
 
-1. **Whole-Document Review:** Read the full source before chunking. For explanatory documents, establish the major aspects and their relationships before a deep dive. Plan increasing depth across the subject while retaining this skill's two-tier Markdown layout. The progressive-documentation skill can help with that planning if available; it is optional. **Callee mode:** when another skill invoked this one, make no further skill calls; the local rules suffice. Preserve executable order in procedures and required lookup structures.
+1. **Whole-Document Review:** Read the full source before chunking. For explanatory documents, establish the major aspects and their relationships before a detailed section. Plan increasing depth across the subject while retaining this skill's two-tier Markdown layout. The progressive-documentation skill can help with that planning if available; it is optional. **Callee mode:** when another skill invoked this one, make no further skill calls; the local rules suffice. Preserve executable order in procedures and required lookup structures.
 2. **Boundary Segmentation:** Split the planned document into discrete execution chunks along primary Markdown headings (`##` / `###`).
 3. **Lexicon Extraction:** Build an internal Global Entity Lexicon containing system names, environment variables, roles, and acronyms to guarantee consistent terminology across all chunks.
 

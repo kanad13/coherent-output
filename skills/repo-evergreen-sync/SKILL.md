@@ -5,7 +5,7 @@ description: Synchronizes the entire repository after coding changes, resolving 
 
 # Evergreen Repository Synchronization Engine
 
-Follow this protocol immediately after a coding session to inspect recent functional changes, audit systemic ripple effects across the entire codebase, adapt tests, update documentation, and hand the reconciled state to commit-scribe for Git finalization. Eliminate split-brain drift between code and documentation before closing a development task.
+Follow this protocol immediately after a coding session to inspect recent functional changes, audit systemic ripple effects across the entire codebase, adapt tests, update documentation, and hand the reconciled state to commit-scribe for Git finalization. Eliminate drift between code and documentation before closing a development task.
 
 ---
 
@@ -27,14 +27,14 @@ Apply these standards across all code and documentation modified or created duri
 
 ### Strict "Why, Not What" Commenting Standard
 
-- **The Purpose & Approach Invariant:** Code syntax already demonstrates _what_ happens and _how_ it executes. Comments must exclusively capture the _why_—the underlying intent, business logic, algorithmic approach, performance trade-off, or architectural invariant.
-- **Trivial Syntax Echo Purge:** Eradicate comments that merely narrate visible syntax mechanics (e.g., `# loop over items`, `// return true`, `count += 1  # increment count`).
-- **Residue Purge:** Delete commented-out legacy code blocks completely, purge temporary debug statements (`console.log`, `print`, `debugger`), and delete scratchpad notes.
+- **The Purpose & Approach Invariant:** Code syntax already demonstrates _what_ happens and _how_ it executes. Comments must exclusively capture the _why_ (the underlying intent, business logic, algorithmic approach, performance trade-off, or architectural invariant).
+- **Trivial Syntax Echo Purge:** Remove comments that merely narrate visible syntax mechanics (e.g., `# loop over items`, `// return true`, `count += 1  # increment count`).
+- **Residue Purge:** Delete commented-out legacy code blocks completely, delete temporary debug statements (`console.log`, `print`, `debugger`), and delete scratchpad notes.
 
 ### Living Documentation & Plain-Language Standards
 
 - **Active Present-Tense Invariant:** Living files (`*.md`, source code, configs, schemas) must describe current operational state. Route changelog notes, source verification dates, and version deltas to Git commit messages; never add manual `Last verified:` banners.
-- **Plain Language & Anti-Slop Articulation:** Use selected STE100 and Google developer-documentation principles: one main idea per active, present-tense, right-branching sentence (actor and action first, caveats after, explicit causal links, varied length with most sentences under 25 words; split tangles instead of dropping qualifiers), direct verbs over nominalizations, clear references, ≤3-word noun stacks, consistent terms, American English spelling (unless quoting verbatim legal/external sources), and definitions at first use. Choose concrete verbs and measurable claims over corporate or AI filler: write `use` rather than `utilize`, `to` rather than `in order to`, and state the exact guarantee instead of vague praise (`robust`, `seamless`), while keeping any word carrying an exact technical meaning in its field. Preserve technical vocabulary and uncertainty. Treat a Gunning Fog aim near 10 as an informal diagnostic; do not claim a measured score or full compliance without assessment.
+- **Plain Language & Anti-Slop Articulation:** Use selected STE100 and Google developer-documentation principles: one main idea per active, present-tense, right-branching sentence (actor and action first, caveats after, explicit causal links, varied length with most sentences under 25 words; split tangles instead of dropping qualifiers), direct verbs over nominalizations, clear references, ≤3-word noun stacks, consistent terms, American English spelling (unless quoting verbatim legal/external sources), and definitions at first use. Choose concrete verbs and measurable claims over corporate or AI filler: write `use` rather than `utilize`, `to` rather than `in order to`, and state the exact guarantee instead of vague praise (`robust`, `seamless`), while keeping any word carrying an exact technical meaning in its field. State points directly without rhetorical framing: cut setup sentences ("with this we can...", "looks simple on paper"), negation-contrast formulas ("not just X, but Y", "isn't X; it's Y"), ornamental metaphors, and em-dash interrupters. Keep negation for literal factual boundaries. Preserve technical vocabulary and uncertainty. Treat a Gunning Fog aim near 10 as an informal diagnostic; do not claim a measured score or full compliance without assessment.
 - **Artifact-Specific Structure:** For substantial explanations, introduce the whole subject and main relationships before deepening mechanisms and detail. Use progressive-documentation if available; these local rules also suffice. Choose paragraphs, steps, lists, and tables for the task. Use cognitive-clarity-refactor only when the artifact needs its scannable bullet hierarchy. Keep procedures executable and required templates intact.
 - **Single Source of Truth:** Establish canonical documentation in one location and link to it using portable relative Markdown links.
 

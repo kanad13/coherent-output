@@ -28,7 +28,7 @@ Evaluate target repositories against these structural standards:
   - Reserve `020-` through `080-` for domain, source, or content folders so governance stays at `010-docs/` and verification stays at `090-tests/`.
 - **Exact Unnumbered Exceptions:**
   - `README.md` and `AGENTS.md` are the only unnumbered Markdown files inside directories and at root.
-  - Root holds only `README.md`, `AGENTS.md`, package/build manifests, and tool config—never stray domain Markdown files.
+  - Root holds only `README.md`, `AGENTS.md`, package/build manifests, and tool config; never stray domain Markdown files.
   - Hidden tool directories (`.git/`, `.github/`, `.githooks/`) and inner language-import directories solely where a compiler or runtime forbids leading digits or hyphens (nested inside a numbered parent such as `020-src/`) remain unnumbered by tool necessity.
 - **Ten-Step Decision IDs:**
   - Architectural Decision Records use ten-step identifiers (`ADR-010`, `ADR-020`, `ADR-030`) so related decisions insert cleanly without renumbering.

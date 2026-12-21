@@ -61,6 +61,7 @@ Use selected STE100 and Google developer-documentation principles as plain-langu
 - **Active Voice & Clear Right-Branching Sentences:** Put one main idea in each active, right-branching sentence (actor and action first, caveats after, explicit causal links), replacing nominalizations with active verbs. Vary length for rhythm (most sentences under 25 words) and split multi-clause tangles instead of dropping qualifiers.
 - **Explicit Terminology & Noun-Stack Limit:** Define technical terms and acronyms on first use, cap noun stacks at three consecutive words, use consistent terms, and write in American English unless quoting verbatim external sources.
 - **Unambiguous Referents & Zero LLM Slop:** Replace ambiguous pronouns with explicit entity names, and choose concrete verbs and measurable claims over corporate or AI filler: write `use` rather than `utilize`, `to` rather than `in order to`, and state the exact guarantee instead of vague praise (`robust`, `seamless`). Keep any word carrying an exact technical meaning in its field.
+- **Direct Rhetorical Framing:** State points directly without rhetorical framing: cut setup sentences ("with this we can...", "looks simple on paper"), negation-contrast formulas ("not just X, but Y", "isn't X; it's Y"), ornamental metaphors, and em-dash interrupters. Keep negation for literal factual boundaries.
 - **Exact Technical Fidelity:** Preserve exact command flags, configuration keys, file paths, code snippets, and error strings verbatim.
 
 ### Phase 5: Completeness & Traceability Audit

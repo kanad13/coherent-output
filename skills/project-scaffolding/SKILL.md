@@ -5,7 +5,7 @@ description: Brings a repository to the standard project layout, with the files 
 
 # Project Scaffolding
 
-Bring any repository—new or mid-flight—to the standard numbered layout and governance templates below. Audit what exists, preserve working assets, and repair deviations so future agents can operate with zero prior context and verifiable guardrails.
+Bring any repository (new or mid-flight) to the standard numbered layout and governance templates below. Audit what exists, preserve working assets, and repair deviations so future agents can operate with zero prior context and verifiable guardrails.
 
 ## 1. The Standard Layout
 
@@ -44,7 +44,7 @@ Provide the purpose, scope boundaries (`Owned` vs. `Out of Scope` table when bou
 
 ### Subfolder `README.md`
 
-Keep every subfolder `README.md` DRY—never repeat prose owned by child files:
+Keep every subfolder `README.md` DRY: never repeat prose owned by child files:
 
 - **Purpose:** One or two sentences declaring folder scope.
 - **Start Here:** Primary entry point when files have a reading order.
@@ -71,13 +71,13 @@ Defines repository-wide operating agreements, the instruction hierarchy, and the
 
 - This root `AGENTS.md` defines repository-wide agreements only.
 - **Every directory and subdirectory** carries its own `README.md` (index) and `AGENTS.md` (local scope guard and rules).
-- Before editing inside any directory, read this root file **plus** every `AGENTS.md` along the path to the target file. Local `AGENTS.md` files refine—and never duplicate—parent rules.
+- Before editing inside any directory, read this root file **plus** every `AGENTS.md` along the path to the target file. Local `AGENTS.md` files refine (and never duplicate) parent rules.
 
 ## Working Agreements
 
 - **Start of turn:** Read [010-docs/010-plan.md](010-docs/010-plan.md), [010-docs/020-decisions.md](010-docs/020-decisions.md) (checking every `Revisit when` trigger against current state), recent `git log`, and every `AGENTS.md` along the target path. Fix stale state before adding new content.
 - **Numbering and layout:** Number all directories, subdirectories, and curated Markdown files in increments of ten (`010-`, `020-`, `030-`) using lowercase kebab-case. Leave only `README.md`, `AGENTS.md`, root config/manifests, and tool-owned dot-directories unnumbered. Keep root free of stray domain Markdown files.
-- **Living present-tense prose (zero changelogs):** Write all docs, plans, and decisions in active present tense describing the current state only. Never write past-tense origin stories ("previously X, now Y"), manual `Last verified:` headers, or superseded-decision logs inside living files—Git history holds change rationale and verification dates.
+- **Living present-tense prose (zero changelogs):** Write all docs, plans, and decisions in active present tense describing the current state only. Never write past-tense origin stories ("previously X, now Y"), manual `Last verified:` headers, or superseded-decision logs inside living files; Git history holds change rationale and verification dates.
 - **One home per fact:** Store each boundary, rule, contract, or specification in one canonical file and link to it with portable relative Markdown links.
 - **Consequential choices:** Record or update enduring scope, architectural, or policy decisions in [010-docs/020-decisions.md](010-docs/020-decisions.md) before implementing dependent changes.
 - **After an increment:** Keep [010-docs/010-plan.md](010-docs/010-plan.md) strictly forward-looking, update affected `README.md` indexes, and pass every check in [090-tests/README.md](090-tests/README.md).
@@ -88,6 +88,7 @@ Defines repository-wide operating agreements, the instruction hierarchy, and the
 - Write plain, direct engineering English (~Gunning Fog 10 cadence as an informal diagnostic): put one main idea in each active, present-tense, right-branching sentence (imperative verbs for instructions), keep causal links explicit, vary length for rhythm (most sentences under 25 words), and split multi-clause tangles instead of dropping qualifiers.
 - Break noun stacks longer than three consecutive words ("rotation policy for API keys", not "API key rotation configuration policy") and replace nominalizations with active verbs ("verify the key", not "perform verification of the key").
 - Choose concrete verbs and measurable claims over corporate or AI filler: write `use` rather than `utilize`, `to` rather than `in order to`, and state the exact guarantee instead of vague praise (`robust`, `seamless`). Keep any word carrying an exact technical meaning in its field.
+- State points directly without rhetorical framing: cut setup sentences ("with this we can...", "looks simple on paper"), negation-contrast formulas ("not just X, but Y", "isn't X; it's Y"), ornamental metaphors, and em-dash interrupters. Keep negation for literal factual boundaries.
 - Use American English spelling (`organization`, `behavior`, `labeled`, `canceled`, `minimize`) unless quoting a verbatim legal or external source.
 - Define unfamiliar acronyms at first use and keep technical terms exact.
 
@@ -120,7 +121,7 @@ Extends [../AGENTS.md](../AGENTS.md) for files inside `010-docs/`.
 ## Rules for `020-decisions.md`
 
 - Separate factual baseline constraints (`Project Context`, with a `Revisit context when` trigger) from active architectural or policy rules (`ADR-010`, `ADR-020`, … in increments of ten).
-- Write every entry in **active present tense** as a live rule—never past-tense changelogs ("previously we did X, so we switched to Y").
+- Write every entry in **active present tense** as a live rule, never past-tense changelogs ("previously we did X, so we switched to Y").
 - Omit `Status: Accepted` flags and superseded tombstones; every record in this file is active. Edit a rule in place when refining it, and replace or remove it in place when retired (Git preserves prior decisions).
 - Structure every ADR with exactly three subsections: `Selected approach`, `Rejected approaches`, and `Revisit when`.
 - Do not repeat formatting or directory conventions already owned by `AGENTS.md`.
@@ -142,7 +143,7 @@ Blockers: <none | concrete blocker list>
 
 ### `010-docs/020-decisions.md`
 
-Active baseline context plus one record per non-obvious enduring choice, numbered in increments of ten (`ADR-010`, `ADR-020`). Every record is a present-tense live rule—never a changelog, never carries a `Status: Accepted` flag, and keeps no retired tombstones.
+Active baseline context plus one record per non-obvious enduring choice, numbered in increments of ten (`ADR-010`, `ADR-020`). Every record is a present-tense live rule, never a changelog, never carries a `Status: Accepted` flag, and keeps no retired tombstones.
 
 ```markdown
 # Context and Architectural Decisions
