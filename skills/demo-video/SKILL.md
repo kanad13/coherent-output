@@ -17,12 +17,12 @@ Record a browser app with a script, check the pictures, and embed each video whe
 
 ## Prerequisites
 
-| Program    | Version                                                                    |
-| ---------- | -------------------------------------------------------------------------- |
-| Node.js    | 18 or newer, with a `package.json` in the repository                       |
-| Playwright | One with `page.screencast`; tested with 1.66.1                             |
-| ffmpeg     | A build with the `libx264` encoder; tested with 9.0                        |
-| GitHub CLI | `gh issue comment` has `--attach`; tested with 2.103. Signed in with write |
+| Program    | Version                                                                           |
+| ---------- | --------------------------------------------------------------------------------- |
+| Node.js    | 18 or newer, with a `package.json` in the repository                              |
+| Playwright | One with `page.screencast`; tested with 1.66.1                                    |
+| ffmpeg     | A build with the `libx264` encoder; tested with 9.0                               |
+| GitHub CLI | `gh issue comment` has `--attach`; tested with 2.103. Signed in with write access |
 
 The GitHub Actions token cannot upload, so publishing runs on a signed-in machine. If a program is missing, say which step cannot run. Ask before installing a program on the machine.
 
@@ -87,8 +87,8 @@ Write lead lines and notes in plain English: one idea per active, present-tense 
 | `publish.mjs --check`         | Exits 1 when a shown video is old or not yet published. Needs no browser or GitHub CLI. CI can treat 1 as a warning. |
 
 - Both scripts accept `--config <file>`.
-- The config also accepts `window` (default 1280 by 720), `outDir` (`demo-videos-out`), `manifest` (`demo-videos.json`), and `repository` (`owner/name`, when `gh` would pick the wrong one).
-- `record.mjs` replaces the earlier video and sheets of each clip that it records. It deletes its temporary `.webm` file.
+- The config also accepts `documents` (default `["README.md"]`), `window` (default 1280 by 720), `outDir` (`demo-videos-out`), `manifest` (`demo-videos.json`), and `repository` (`owner/name`, when `gh` would pick the wrong one).
+- `record.mjs` replaces the earlier video, sheets, and `<clip>.json` stamp of each clip that it records. It deletes its temporary `.webm` file.
 - `publish.mjs` keeps `comment.md` and `uploads.json` in `demo-videos-out/`.
 - `record.mjs` waits 60 seconds for the server. The build, ffmpeg, and `gh` have no time limit.
 
@@ -119,6 +119,6 @@ Write lead lines and notes in plain English: one idea per active, present-tense 
 ## Done
 
 - Each video plays on GitHub, or the report names the unverified step.
-- Every contact sheet was inspected.
+- Every contact sheet passes visual inspection.
 - `--check` passes.
 - The report lists what was uploaded and where.

@@ -182,6 +182,59 @@ class PublishTests(unittest.TestCase):
         self.assertIn(ADDRESS, self.read("README.md"))
         self.assertEqual(self.uploads(), 1)
 
+    def test_manifest_without_url_is_marked_stale(self):
+        self.record()
+        stamp = self.read("demo-videos-out/one.json")
+        self.write("demo-videos.json", f'{{"clips": {{"one": {stamp}}}}}\n')
+        self.write("README.md", f"{BLOCK}undefined\n")
+        result = self.publish("--check")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("Out of date: one.", result.stdout)
+
+    def test_trailing_slash_out_dir_is_excluded_from_dot_source(self):
+        self.write(
+            "demo-video.config.mjs",
+            textwrap.dedent("""\
+                export default {
+                  storageIssue: 4,
+                  file: "index.html",
+                  outDir: "./demo-videos-out/",
+                  clips: { one: { sources: ["."], play: async () => {} } },
+                };
+                """),
+        )
+        code = (
+            f"import {{ loadConfig, fingerprint }} from {str((SCRIPTS / 'lib.mjs').as_uri())!r};"
+            "const c = await loadConfig('.', 'demo-video.config.mjs');"
+            "console.log(fingerprint(c, 'one', '.'));"
+        )
+        before = subprocess.run(
+            ["node", "--input-type=module", "-e", code], cwd=self.root, capture_output=True, text=True, check=True
+        ).stdout.strip()
+        self.write("demo-videos-out/one.mp4", "video")
+        after = subprocess.run(
+            ["node", "--input-type=module", "-e", code], cwd=self.root, capture_output=True, text=True, check=True
+        ).stdout.strip()
+        self.assertEqual(before, after)
+
+    def test_fingerprint_changes_when_lib_changes(self):
+        copy_dir = self.root / "scripts-copy"
+        shutil.copytree(SCRIPTS, copy_dir)
+        code = (
+            f"import {{ loadConfig, fingerprint }} from {str((copy_dir / 'lib.mjs').as_uri())!r};"
+            "const c = await loadConfig('.', 'demo-video.config.mjs');"
+            "console.log(fingerprint(c, 'one', '.'));"
+        )
+        before = subprocess.run(
+            ["node", "--input-type=module", "-e", code], cwd=self.root, capture_output=True, text=True, check=True
+        ).stdout.strip()
+        lib_file = copy_dir / "lib.mjs"
+        lib_file.write_text(lib_file.read_text(encoding="utf-8") + "\n// changed\n", encoding="utf-8")
+        after = subprocess.run(
+            ["node", "--input-type=module", "-e", code], cwd=self.root, capture_output=True, text=True, check=True
+        ).stdout.strip()
+        self.assertNotEqual(before, after)
+
 
 @unittest.skipUnless(shutil.which("node") and shutil.which("ffmpeg"), "node or ffmpeg is not installed")
 class FrameGuardTests(unittest.TestCase):
@@ -200,6 +253,45 @@ class FrameGuardTests(unittest.TestCase):
                 )
                 result = subprocess.run(["node", "--input-type=module", "-e", code], capture_output=True, text=True)
                 self.assertEqual(result.returncode == 0, accepted, f"{color}: {result.stderr}")
+
+    def test_short_videos_are_checked_at_zero_seconds(self):
+        with tempfile.TemporaryDirectory() as temp:
+            for color, accepted in [("white", True), ("gray", False)]:
+                video = Path(temp) / f"short-{color}.mp4"
+                subprocess.run(
+                    ["ffmpeg", "-v", "error", "-f", "lavfi", "-i", f"color={color}:s=64x64:d=0.2"]
+                    + ["-pix_fmt", "yuv420p", str(video)],
+                    check=True,
+                )
+                code = (
+                    f"import {{ assertFillsFrame }} from {str((SCRIPTS / 'record.mjs').as_uri())!r};"
+                    f"assertFillsFrame({str(video)!r});"
+                )
+                result = subprocess.run(["node", "--input-type=module", "-e", code], capture_output=True, text=True)
+                self.assertEqual(result.returncode == 0, accepted, f"{color}: {result.stderr}")
+
+    def test_server_crash_surfaces_stderr(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "index.html").write_text("app", encoding="utf-8")
+            (root / "crash.mjs").write_text(
+                'console.error("CRASH_STDERR_MARKER"); process.exit(42);\n', encoding="utf-8"
+            )
+            (root / "demo-video.config.mjs").write_text(
+                textwrap.dedent("""\
+                    export default {
+                      storageIssue: 4,
+                      server: { command: "node crash.mjs", url: "http://127.0.0.1:53264" },
+                      clips: { one: { sources: ["index.html"], play: async () => {} } },
+                    };
+                    """),
+                encoding="utf-8",
+            )
+            result = subprocess.run(
+                ["node", str(SCRIPTS / "record.mjs")], cwd=root, capture_output=True, text=True
+            )
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("CRASH_STDERR_MARKER", result.stderr)
 
 
 if __name__ == "__main__":

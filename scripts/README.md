@@ -90,9 +90,7 @@ Retain installation tests that establish preflight and backup behavior. Extend t
 
 Record unresolved runtime gaps explicitly. Repository formatting and generated-state checks do not substitute for native trust review or independent skill-output inspection.
 
-Return to the [repository overview](../README.md).
-
-## 4. Demo video trials
+## 5. Demo video trials
 
 Run these after a change to the `demo-video` skill text. Give a fresh agent only the skill folder, a copy of [fixtures/demo-video-app](fixtures/demo-video-app) made into its own Git repository, and the request. Use a private GitHub repository for any upload.
 
@@ -103,3 +101,5 @@ Run these after a change to the `demo-video` skill text. Give a fresh agent only
 | "The videos are out of date", in a repository that has videos    | Records again from the repository's own note and asks before the upload |
 
 For the second trial, replace the two seed cards in `public/app.js` with invented names, email addresses, and amounts. Read every contact sheet yourself; an agent can accept a wrong picture.
+
+Return to the [repository overview](../README.md).

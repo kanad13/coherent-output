@@ -168,10 +168,17 @@ function helpers(page, start) {
  * @throws {Error} When the corner is padding grey.
  */
 export function assertFillsFrame(file) {
-  const corner = execFileSync("ffmpeg", [
-    ...["-v", "error", "-ss", "0.5", "-i", file, "-frames:v", "1"],
-    ...["-vf", "crop=8:8:iw-8:ih-8", "-pix_fmt", "gray", "-f", "rawvideo", "-"],
-  ]);
+  const sampleCorner = (seek) =>
+    execFileSync("ffmpeg", [
+      ...["-v", "error", "-ss", seek, "-i", file, "-frames:v", "1"],
+      ...["-vf", "crop=8:8:iw-8:ih-8", "-pix_fmt", "gray", "-f", "rawvideo", "-"],
+    ]);
+  // Clips shorter than 0.5s return an empty buffer, which vacuously passes .every().
+  let corner = sampleCorner("0.5");
+  if (corner.length === 0) corner = sampleCorner("0");
+  if (corner.length === 0) {
+    throw new Error(`${file}: could not read a frame to check padding.`);
+  }
   if (corner.every((value) => value >= 118 && value <= 138)) {
     throw new Error(`${file}: the bottom right corner is padding grey. Do not publish it.`);
   }
@@ -179,16 +186,31 @@ export function assertFillsFrame(file) {
 
 /** Starts the configured server and waits until it answers. */
 async function startServer({ command, url }, root) {
-  const answers = () =>
+  const portInUse = () =>
     fetch(url).then(
       () => true,
       () => false
     );
+  const ready = () =>
+    fetch(url).then(
+      (res) => res.status < 500,
+      () => false
+    );
   // Recording a server that was already running could film another app.
-  if (await answers())
+  if (await portInUse())
     throw new Error(`Something already answers at ${url}. Use a free port in "server", or stop it if you started it.`);
-  const child = spawn(command, { cwd: root, shell: true, detached: process.platform !== "win32", stdio: "ignore" });
+  const child = spawn(command, {
+    cwd: root,
+    shell: true,
+    detached: process.platform !== "win32",
+    stdio: ["ignore", "ignore", "pipe"],
+  });
+  let stderr = "";
+  child.stderr?.on("data", (chunk) => {
+    if (stderr.length < 2048) stderr += chunk.toString("utf8");
+  });
   const stop = () => {
+    child.stderr?.destroy();
     try {
       if (process.platform === "win32") child.kill();
       else process.kill(-child.pid);
@@ -204,12 +226,14 @@ async function startServer({ command, url }, root) {
     });
   }
   for (let attempt = 0; attempt < 120; attempt += 1) {
-    if (await answers()) return stop;
+    if (await ready()) return stop;
     if (child.exitCode !== null) break;
     await new Promise((resolve) => setTimeout(resolve, 500));
   }
   stop();
-  throw new Error(`"${command}" did not serve ${url} within 60 seconds.`);
+  const detail = stderr.trim();
+  const suffix = detail ? `\nServer stderr:\n${detail.slice(0, 2048)}` : "";
+  throw new Error(`"${command}" did not serve ${url} within 60 seconds.${suffix}`);
 }
 
 /** Launches Chromium, or installed Chrome when Playwright's build is missing. */

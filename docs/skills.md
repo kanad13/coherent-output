@@ -148,7 +148,7 @@ The library provides situational skills organized by operational domain:
 | [project-scaffolding](../skills/project-scaffolding/SKILL.md)               | Bring a repository to the standard project layout and fix the deviations found.                                                |
 | [mermaid-architect](../skills/mermaid-architect/SKILL.md)                   | Insert one verified native Mermaid diagram per insight under every heading, leaving existing text unchanged.                   |
 | [d2-architect](../skills/d2-architect/SKILL.md)                             | Insert one verified D2 diagram, laid out with TALA, under every heading when D2 is requested, leaving existing text unchanged. |
-| [interactive-visualizations](../skills/interactive-visualizations/SKILL.md) | Build self-contained, interactive HTML visualizations, simulations, and visual explainers.                                     |
+| [interactive-visualizations](../skills/interactive-visualizations/SKILL.md) | Build self-contained, interactive HTML visualizations, dashboards, calculators, simulations, and visual explainers.            |
 | [grill-me](../skills/grill-me/SKILL.md)                                     | Discover requirements through focused dialogue, research, option comparison, and a practical next-step plan.                   |
 
 ### Learning & Pedagogy

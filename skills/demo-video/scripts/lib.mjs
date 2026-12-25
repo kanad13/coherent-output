@@ -54,9 +54,11 @@ function filesUnder(root, source, outDir) {
   const full = path.join(root, source);
   if (!fs.existsSync(full)) throw new Error(`Source "${source}" does not exist.`);
   if (fs.statSync(full).isFile()) return [source];
+  // Strip trailing slashes so "./demo-videos-out/" matches path.join(".", "demo-videos-out").
+  const normalizedOut = path.normalize(outDir).replace(/[/\\]+$/, "");
   return fs
     .readdirSync(full)
-    .filter((name) => !SKIPPED.has(name) && path.join(source, name) !== path.normalize(outDir))
+    .filter((name) => !SKIPPED.has(name) && path.join(source, name) !== normalizedOut)
     .flatMap((name) => filesUnder(root, path.join(source, name), outDir));
 }
 
@@ -81,6 +83,7 @@ export function fingerprint(config, name, root) {
   const app = [config.file, config.server?.command, config.server?.url, config.build, config.allowHosts];
   add(JSON.stringify([config.window, DENSITY, clip.path ?? "", clip.ready ?? "", app]));
   add(String(clip.play));
+  add(fs.readFileSync(fileURLToPath(new URL("./lib.mjs", import.meta.url)), "latin1"));
   add(fs.readFileSync(fileURLToPath(new URL("./record.mjs", import.meta.url)), "latin1"));
   return hash.digest("hex").slice(0, 16);
 }

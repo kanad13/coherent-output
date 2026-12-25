@@ -84,7 +84,8 @@ Do not improvise complex, multi-step procedures. Activate the dedicated skill up
 - **When reviewing document wording from user feedback or applying selected alternatives:** Activate `articulation-review`.
 - **When validating markdown link integrity, folder numbering, or documentation indexes:** Activate `markdown-audit`.
 - **When designing or embedding Mermaid architecture, sequence, or workflow diagrams:** Activate `mermaid-architect`.
-- **When the user asks for an interactive visualization, simulation, calculator, or visual explainer:** Activate `interactive-visualizations`.
+- **When the user asks for an interactive visualization, chart, dashboard, simulation, calculator, or visual explainer:** Activate `interactive-visualizations`.
+- **When recording browser app demos or embedding demo videos in a GitHub README:** Activate `demo-video`.
 - **When drafting, editing, or rewriting emails, announcements, or communications:** Activate `email-rewrite`.
 - **When explaining unfamiliar technical concepts, breaking down complex mechanisms, or tutoring:** Activate `concept-tutor`.
 - **When wrapping up a session or synthesizing multi-turn discussions into comprehensive documentation:** Activate `conversation-notes`.

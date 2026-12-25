@@ -13,7 +13,7 @@ Build one self-contained, interactive `.html` file with all CSS and JavaScript i
 - **Dual-layer light and dark themes:** Set `color-scheme: light dark;` on `:root`. Define local fallback tokens on `:root` (`--ui-bg`, `--ui-surface`, `--ui-border`, `--ui-text`, `--ui-muted`, `--ui-accent`, `--ui-accent-fg`, `--ui-success`, `--ui-warning`, `--ui-error`, `--ui-chart-1` through `--ui-chart-6`) with light defaults and a `@media (prefers-color-scheme: dark)` override. Never declare host token names (`--background`, `--card`, `--foreground`, `--border`, `--primary`, `--primary-foreground`) on `:root`.
 - **Fallback references:** Reference host tokens with local fallbacks in styles, for example `var(--foreground, var(--ui-text))`, `var(--card, var(--ui-surface))`, `var(--background, var(--ui-bg))`, `var(--border, var(--ui-border))`, `var(--primary, var(--ui-accent))`, and `var(--primary-foreground, var(--ui-accent-fg))`. Never hardcode hex colors outside `:root` or use `var(--vscode-*)` or `var(--app-*)`.
 - **Typography:** Use `system-ui, -apple-system, sans-serif` for UI text and `ui-monospace, monospace` with `font-variant-numeric: tabular-nums` for numbers. Keep body text at `14px` and minimum labels (including SVG `<text>`) at `12px`.
-- **Dual canvas theme sync:** Read resolved colors via `getComputedStyle(document.documentElement)` inside `draw()` (checking the host token first, then the `--ui-*` fallback), and redraw on both `window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw)` and `window.addEventListener('themechange', draw)`.
+- **Dual canvas theme sync:** Read resolved colors via `getComputedStyle(document.documentElement)` inside `draw()`. Check the host token first, then the `--ui-*` fallback. Redraw on standard `window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw)`. Also attach `window.addEventListener('themechange', draw)` as an optional hook for hosts that dispatch it.
 
 ## Layout & Responsiveness
 
@@ -29,3 +29,10 @@ Build one self-contained, interactive `.html` file with all CSS and JavaScript i
 - **Preset scenarios:** Include 2 to 3 one-click preset buttons that load contrasting parameter regimes (for example, calm vs. stressed conditions) so users can see the core insight immediately.
 - **Simulation controls:** For animations or step-based models, provide Play/Pause, Step, and Reset controls alongside parameter sliders.
 - **Accessible controls:** Pair every input with a visible `<label>`, keep controls keyboard-focusable, and add `aria-label` descriptions to canvases and charts.
+
+## Edge Cases & Verification
+
+- **Ambiguous requests:** Choose sensible defaults and expose them through sliders or preset buttons.
+- **Requests naming external CDN libraries:** Keep zero external dependencies. Rebuild the visualization inline with `<canvas>` or SVG.
+- **Plain prose or static diagram requests:** Return prose or static Markdown instead of HTML.
+- **Pre-delivery checks:** Confirm the file contains zero external URLs, valid inline JavaScript syntax, and no `100vh` top-level container traps. Check responsiveness at `360px` width and readability in both light and dark modes.

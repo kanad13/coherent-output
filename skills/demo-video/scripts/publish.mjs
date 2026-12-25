@@ -60,7 +60,9 @@ function listStale(config, root) {
   return [...findBlocks(config, root)]
     .filter(
       ([name, docs]) =>
-        clips[name]?.sources !== fingerprint(config, name, root) || !isShown(root, docs, clips[name].url)
+        !clips[name]?.url ||
+        clips[name]?.sources !== fingerprint(config, name, root) ||
+        !isShown(root, docs, clips[name].url)
     )
     .map(([name]) => name);
 }
@@ -119,7 +121,7 @@ function choose({ config, root, manifest, saved }, options, blocks) {
     if (!blocks.has(name)) throw new Error(`No document has a <!-- video:${name} --> block.`);
     const current = fingerprint(config, name, root);
     const published = manifest.clips[name];
-    if (published?.sources === current && !options.force) {
+    if (published?.url && published?.sources === current && !options.force) {
       if (!isShown(root, blocks.get(name), published.url)) unfilled.push(name);
       continue;
     }
