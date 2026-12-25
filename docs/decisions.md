@@ -116,3 +116,20 @@ Keep `coherent-output` public and free of individual taste or machine-specific p
 ### Revisit when
 
 - Personal standing guidelines move to a private overlay repository supported directly by `deploy.py`.
+
+---
+
+## ADR-070 - demo-video copies its scripts into the target repository
+
+### Selected approach
+
+[demo-video](../skills/demo-video/SKILL.md) copies its recorder and publisher into the repository that shows the videos, so anyone can record again without this library. The publisher uploads only with `--yes`, after a person sees the preview. [scripts/fixtures/demo-video-app](../scripts/fixtures/demo-video-app) holds the sample app for the end-to-end test and fresh-agent trials.
+
+### Rejected approaches
+
+- `Running the scripts from the installed skill`: A contributor or a CI job without the skill cannot record or check the videos.
+- `Uploading without a separate flag`: An upload is permanent, and in a public repository anyone can watch it.
+
+### Revisit when
+
+- A script fix must reach many copies, or the scripts ship as a versioned package.

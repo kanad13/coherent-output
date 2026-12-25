@@ -1,0 +1,11 @@
+{
+  "name": "demo-video-app",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node server.js"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
+  }
+}
