@@ -125,9 +125,13 @@ Keep `coherent-output` public and free of individual taste or machine-specific p
 
 [demo-video](../skills/demo-video/SKILL.md) copies its recorder and publisher into the repository that shows the videos, so anyone can record again without this library. The publisher uploads only with `--yes`, after a person sees the preview. [scripts/fixtures/demo-video-app](../scripts/fixtures/demo-video-app) holds the sample app for the end-to-end test and fresh-agent trials.
 
+All video-making instructions live in the skill. A repository keeps only its clip data (`demo-video.config.mjs`), the copied scripts, and a short note with the commands. Clips are data: each step names a control and one sentence to show. The shared recorder owns the look, the pointer, the timing, and the file size, so every video reads the same and an agent writes no recording code. A clip that fails a check gets no stamp, and the publisher refuses it.
+
 ### Rejected approaches
 
 - `Running the scripts from the installed skill`: A contributor or a CI job without the skill cannot record or check the videos.
+- `Free-form recording code per clip`: Each repository drifts to its own look, and small agents produce pointer jumps and unexplained clicks.
+- `Video design rules in each repository`: The rules drift apart from the recorder that applies them.
 - `Uploading without a separate flag`: An upload is permanent, and in a public repository anyone can watch it.
 
 ### Revisit when

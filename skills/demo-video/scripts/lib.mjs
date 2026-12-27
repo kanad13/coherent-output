@@ -13,6 +13,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 export const DENSITY = 2;
+const ACTIONS = ["click", "type", "select", "drag", "box", "key", "hover", "move", "note", "open", "wait"];
 const SKIPPED = new Set([".git", "node_modules", ".DS_Store"]);
 
 /**
@@ -38,7 +39,7 @@ export async function loadConfig(root, file) {
   if (clips.length === 0) throw new Error(`${file} defines no clips.`);
   for (const [name, clip] of clips) {
     if (!/^[a-z0-9-]+$/.test(name)) throw new Error(`Clip "${name}": use lowercase letters, digits, and hyphens.`);
-    if (typeof clip.play !== "function") throw new Error(`Clip "${name}" needs a play function.`);
+    checkSteps(name, clip);
     if (!Array.isArray(clip.sources) || clip.sources.length === 0) {
       throw new Error(`Clip "${name}" needs "sources": the files and folders that change what it shows.`);
     }
@@ -47,6 +48,25 @@ export async function loadConfig(root, file) {
     throw new Error(`${file} needs exactly one of "server" or "file".`);
   }
   return config;
+}
+
+/** Rejects a clip that the recorder could not turn into an understandable video. */
+function checkSteps(name, clip) {
+  if (!clip.title || !clip.outcome) throw new Error(`Clip "${name}" needs a "title" and an "outcome".`);
+  if (!Array.isArray(clip.steps) || clip.steps.length === 0) throw new Error(`Clip "${name}" needs "steps".`);
+  clip.steps.forEach((step, i) => {
+    const fail = (what) => {
+      throw new Error(`Clip "${name}", step ${i + 1}: ${what}.`);
+    };
+    if (!ACTIONS.includes(step.do)) fail(`"do" must be one of ${ACTIONS.join(", ")}`);
+    if (!["wait", "open", "move"].includes(step.do) && !step.say) fail('"say" is missing');
+    if (step.do !== "note" && step.say?.split(/\s+/).length > 14) fail('"say" is over 14 words');
+    if (["type", "select", "drag", "box"].includes(step.do) && !step.target) fail('"target" is missing');
+    if (["click", "hover", "move"].includes(step.do) && !step.target && !step.at) fail('"target" or "at" is missing');
+    if (["type", "select", "key", "open"].includes(step.do) && !step.value) fail('"value" is missing');
+    if (step.do === "drag" && !step.to && !step.by) fail('a drag needs "to" or "by"');
+    if (step.result && !(step.result.target && step.result.say)) fail('"result" needs "target" and "say"');
+  });
 }
 
 /** Lists the files under one source path, and fails on a path that matches nothing. */
@@ -82,9 +102,10 @@ export function fingerprint(config, name, root) {
   }
   const app = [config.file, config.server?.command, config.server?.url, config.build, config.allowHosts];
   add(JSON.stringify([config.window, DENSITY, clip.path ?? "", clip.ready ?? "", app]));
-  add(String(clip.play));
+  add(JSON.stringify([clip.title, clip.outcome, clip.colorScheme ?? "", clip.steps]));
   add(fs.readFileSync(fileURLToPath(new URL("./lib.mjs", import.meta.url)), "latin1"));
   add(fs.readFileSync(fileURLToPath(new URL("./record.mjs", import.meta.url)), "latin1"));
+  add(fs.readFileSync(fileURLToPath(new URL("./overlay.mjs", import.meta.url)), "latin1"));
   return hash.digest("hex").slice(0, 16);
 }
 

@@ -1,41 +1,51 @@
 ---
 name: demo-video
-description: Records short, labeled MP4 demos of a browser app with a script, uploads them to GitHub, and embeds players in the README so they can be recorded again after changes. Use when a user wants videos that show how their web app or HTML page works in a GitHub README or docs, or wants to refresh such videos. Do not use for video editing, narrated screencasts, desktop, mobile, or command-line apps, or a one-off GIF.
+description: Records captioned guided-tour videos of a browser app, proposes which workflows and single features to film, and embeds the chosen videos in a README or docs. Use when a user wants videos that show how their web app or HTML page works, or wants to refresh such videos. Do not use for video editing, narrated screencasts, desktop, mobile, or command-line apps, or a one-off GIF.
 ---
 
-# Demo Videos in a README
+# Guided Tour Videos
 
-Record a browser app with a script, check the pictures, and embed each video where GitHub shows a player. The scripts stay in the user's repository, so anyone can record the videos again after a change without this skill.
+Show a stranger how to use a browser app, one task per video. You choose what to film and write one sentence per step. The bundled recorder owns the look, the pointer, the timing, and the file size, so do not write recording code or restyle the output.
+
+## What a finished video looks like
+
+1. **Title card:** the task, what the viewer can do afterwards, and the numbered steps.
+2. **Each step:** the app dims, a ring marks one control, and a caption says "Step 2 of 3" and what to do. The pointer then moves there and does it.
+3. **Result:** the ring marks what changed, and a caption names it.
+4. **End card:** the task and its steps again.
+
+Videos are silent MP4 files in the app's own light or dark theme: about 15 seconds for one step, up to a minute for a long tour. Each comes with a `.jpg` poster of its title card for websites.
 
 ## Rules
 
-- **Uploads need approval.** An upload cannot be taken back, and in a public repository anyone can watch it. Run `publish.mjs` without `--yes` first. Show the user its output and the videos, and add `--yes` only after they approve this upload. A request made before the user saw the videos, even one that says to publish, is not that approval.
-- **Demo data only.** Never record real customer data, personal details, tokens, or a signed-in session. If the app shows any, or you cannot tell, stop and offer made-up seed data. Change the app's data only after the user agrees.
-- **Look before you publish.** Open every contact sheet. A recording that passes every command can still show the wrong screen, an error, or nothing.
-- **Never edit a video address by hand.** The publisher writes it.
-- Video files stay out of Git.
+- **Demo data only.** Never record real customer data, personal details, tokens, or a signed-in session. If the app shows any, or you cannot tell, stop and offer made-up seed data.
+- **The user picks the videos.** Propose the menu below and record what they choose. If they already named the videos, or told you to choose, record without asking.
+- **Uploads need approval.** An upload cannot be taken back. Read [references/publishing.md](references/publishing.md) before you upload anything.
+- **Look before you report.** Open every contact sheet. A recording that passes its checks can still show the wrong screen.
 
 ## Prerequisites
 
-| Program    | Version                                                                           |
-| ---------- | --------------------------------------------------------------------------------- |
-| Node.js    | 18 or newer, with a `package.json` in the repository                              |
-| Playwright | One with `page.screencast`; tested with 1.66.1                                    |
-| ffmpeg     | A build with the `libx264` encoder; tested with 9.0                               |
-| GitHub CLI | `gh issue comment` has `--attach`; tested with 2.103. Signed in with write access |
-
-The GitHub Actions token cannot upload, so publishing runs on a signed-in machine. If a program is missing, say which step cannot run. Ask before installing a program on the machine.
+Node.js 18 or newer with a `package.json`, Playwright with `page.screencast` (tested with 1.66.1) and its Chromium or an installed Google Chrome, and ffmpeg with `libx264`. If a program is missing, say which step cannot run, and ask before you install it on the machine.
 
 ## Workflow
 
 Run every command from the repository root.
 
-1. **Ground.** Read the README, find how the app starts and how it takes a port, and read the data that it shows. Run it once. Pick two to four behaviors where motion matters, such as a drag, a transition, or a flow across screens. A still screenshot covers the rest. Tell the user which clips you plan.
-2. **Install the scripts.** Copy `scripts/lib.mjs`, `scripts/record.mjs`, and `scripts/publish.mjs` from this skill's folder into one folder of the repository, such as `scripts/demo-video/`. Follow the repository's naming rules if it has any. Copy `references/clips.example.mjs` to `demo-video.config.mjs` at the root. Run `npm install --save-dev playwright` and `npx playwright install chromium` (a cached Playwright browser or an installed Google Chrome also works). Add `demo-videos-out/` to `.gitignore`.
-3. **Define clips.** Replace the example, which shows the shape only. Keep each clip 5 to 10 seconds with one idea. Select elements by ID, role, or test attribute. List in `sources` every file that changes what the clip shows.
-4. **Record.** Run `node <folder>/record.mjs` from the repository root. It starts the server or opens the file itself. It blocks requests to other hosts and reports them.
-5. **Check the pictures.** A contact sheet is a grid of frames from one video. Open every `demo-videos-out/<clip>-sheet-*.png`. Confirm that each step shows, the app fills the frame, the pointer and labels hide nothing important, and no private data appears. Fix the clip and record again until this holds.
-6. **Add the blocks.** In the README, write one short lead line per video that says what to watch, then:
+1. **Audit the app.** Read the README and the interface code, then open the app. List everything a user can do: buttons, menus, keyboard shortcuts, drag and drop, pages, and toggles. Leave out controls that do nothing.
+2. **Propose the menu.** Offer two lists, then ask which to record:
+
+   | List            | Each entry is                                        | Example                                     |
+   | --------------- | ---------------------------------------------------- | ------------------------------------------- |
+   | **Tours**       | 2 to 5 steps that together finish one real task      | "Create a task and move it to Review"       |
+   | **Short clips** | 1 step for one feature that needs no story around it | "Undo a delete", "Switch to the dark theme" |
+
+   For each entry give a name, what the viewer learns, and its steps in a few words. Cover every item from step 1 in some entry, or say why you left it out. A guided tour may run longer than five steps when the user asks for one long walkthrough.
+
+3. **Install the scripts.** Copy the four files in this skill's `scripts/` folder into one folder of the repository, such as `scripts/demo-video/`. Keep their names, because they import each other; if a naming check rejects them, exempt that folder. Copy [references/clips.example.mjs](references/clips.example.mjs) to `demo-video.config.mjs` at the root. If Playwright is not installed in the repository, run `npm install --save-dev playwright` and `npx playwright install chromium`. Add `demo-videos-out/` to `.gitignore`.
+4. **Write the clips.** One entry per chosen video, with `title`, `outcome`, `sources`, and `steps`. See the step reference below.
+5. **Record.** Run `node <folder>/record.mjs [clip...]`. It starts the server or opens the file itself and blocks requests to other hosts. A clip that fails a check is listed with the reason and cannot be published; the other clips still record. Fix the step and record that clip again. A video takes 30 to 60 seconds to record, so run several in the background or with a long time limit.
+6. **Check the pictures.** Open every `demo-videos-out/<clip>-sheet-*.png`. It shows the title card, each step's caption and outcome, and the end card. Confirm that the ring is on the right control (for `at`, that the point is where the caption says), the caption matches what happens and hides nothing the viewer needs, no tooltip or banner is left over, and the result is visible. When you can start a fresh agent, give it only the sheets and ask it to retell the steps; rewrite any caption that it gets wrong.
+7. **Embed.** In each document listed in `documents`, add one lead line that says what the video shows, then:
 
    ```markdown
    <!-- video:add-task -->
@@ -43,7 +53,9 @@ Run every command from the repository root.
    <!-- /video:add-task -->
    ```
 
-   In the same step, add this note to the repository's instructions, or to the README when there are none, with the real folder. It lets anyone record again without this skill:
+   The block stays empty, and shows nothing, until the video is published.
+
+8. **Leave the repository able to record again** without this skill. Add only this note to its instructions, or to the README when there are none, with the real script and output folders:
 
    ```markdown
    ## Demo videos
@@ -55,70 +67,53 @@ Run every command from the repository root.
    3. Run `node scripts/demo-video/publish.mjs`. It previews and uploads nothing.
    4. After the owner approves the upload, run `node scripts/demo-video/publish.mjs --yes`.
 
-   Never edit a video address by hand.
+   What each video shows is in `demo-video.config.mjs`. Never edit a video address by hand.
    ```
 
-7. **Preview and ask.** Run `node <folder>/publish.mjs`. It uploads nothing. Show the user its output and the videos, and ask one question that covers the upload and, the first time, the storage issue. When the user cannot answer, stop and report what waits for approval.
-8. **Publish.** After approval, create the storage issue if `storageIssue` is not set:
-
-   ```bash
-   gh issue create --title "Storage for documentation videos (not a task)" --body "Comments on this issue hold video attachments. Do not delete them."
-   gh issue close <number> --reason "not planned"
-   gh issue lock <number>
-   ```
-
-   Put the number in `storageIssue`; write access still allows comments on a locked issue. Then run `node <folder>/publish.mjs --yes`. If it stops after the upload, use the `--from` command that it printed.
-
-9. **Verify and hand over.** Run `node <folder>/publish.mjs --check`. After the user pushes, open the README on GitHub and confirm that each player plays. Say which browsers you did not try.
+9. **Publish** only when the user wants it, following [references/publishing.md](references/publishing.md).
 
 Committing is optional work for commit-scribe: hand it the changed files and the user's Git words. Without it, list the changed files and leave committing to the user.
 
-Write lead lines and notes in plain English: one idea per active, present-tense sentence, concrete verbs, no filler, and American spelling.
+## Step reference
 
-## Script reference
+Every step has `do` and, except `open`, `wait`, and `move`, `say`: one instruction of at most 14 words that names the control as the screen labels it.
 
-| Command                       | Effect                                                                                                               |
-| ----------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `record.mjs [clip...]`        | Runs `build`, starts `server`, records, then stops the server. Exits 1 on failure.                                   |
-| `publish.mjs [clip...]`       | Preview. Writes nothing.                                                                                             |
-| `publish.mjs [clip...] --yes` | Uploads, then writes the documents and `demo-videos.json`.                                                           |
-| `publish.mjs --force --yes`   | Uploads again, even when a video is current.                                                                         |
-| `publish.mjs --from <URL>`    | Finishes an earlier upload from this machine, with no new upload.                                                    |
-| `publish.mjs --check`         | Exits 1 when a shown video is old or not yet published. Needs no browser or GitHub CLI. CI can treat 1 as a warning. |
+| `do`     | Also needs                         | Performs                                                           |
+| -------- | ---------------------------------- | ------------------------------------------------------------------ |
+| `click`  | `target`; `button`, `count`        | Click. `button: "right"` and `count: 2` work.                      |
+| `type`   | `target`, `value`                  | Click the field and type.                                          |
+| `select` | `target`, `value`                  | Choose an option of a `<select>`.                                  |
+| `drag`   | `target`, and `to` or `by: [x,y]`  | Drag an element onto another, or by an offset.                     |
+| `box`    | `target` (one or a list); `button` | Drag a rectangle around the targets, to zoom or select.            |
+| `key`    | `value`; `keys`, `times`, `target` | Press a key such as `"Meta+k"`; `keys: ["⌘", "K"]` draws the caps. |
+| `hover`  | `target`                           | Rest the pointer on it.                                            |
+| `note`   | `say`; `label`                     | A full-screen card, such as the request a user types to an agent.  |
+| `open`   | `value`                            | Load another page, resolved against the clip's start address.      |
+| `move`   | `target` or `at`                   | Move the pointer away, to close a tooltip. No caption.             |
+| `wait`   | `value` in milliseconds            | Let an animation finish.                                           |
 
-- Both scripts accept `--config <file>`.
-- The config also accepts `documents` (default `["README.md"]`), `window` (default 1280 by 720), `outDir` (`demo-videos-out`), `manifest` (`demo-videos.json`), and `repository` (`owner/name`, when `gh` would pick the wrong one).
-- `record.mjs` replaces the earlier video, sheets, and `<clip>.json` stamp of each clip that it records. It deletes its temporary `.webm` file.
-- `publish.mjs` keeps `comment.md` and `uploads.json` in `demo-videos-out/`.
-- `record.mjs` waits 60 seconds for the server. The build, ffmpeg, and `gh` have no time limit.
-
-| Message                         | Meaning and next step                                                          |
-| ------------------------------- | ------------------------------------------------------------------------------ |
-| Something already answers       | Another process uses the port. Choose another port.                            |
-| Corner is padding grey          | The app does not fill the frame. Do not publish; check the browser and window. |
-| The page threw                  | Fix the app error, then record again.                                          |
-| Record it first, or is older    | Record again.                                                                  |
-| Larger than 10 MB               | Shorten the clip.                                                              |
-| Uploaded already, or No address | Run the `--from` command. If GitHub shows no address, use `--force --yes`.     |
-| The upload failed               | Read the issue before trying again.                                            |
+- `target`, `to`, and `result.target` are Playwright selectors. Prefer an ID, a test attribute, or a role.
+- `result: { target, say }` shows what changed. Give it to the last step, and to any step whose effect is easy to miss.
+- `at: [x, y]` replaces `target` for `click`, `hover`, and `move` on an empty canvas.
+- `settle` sets the milliseconds to wait after the action, for a slow transition.
+- Clip options: `path`, `ready` (wait for this selector first), `colorScheme: "dark"`.
+- List in `sources` the files or folders that change what the video shows. A folder includes its documentation files, so list subfolders when those change often.
+- The title card lists the actions, not `note` cards, so write `title` and `outcome` to cover a note.
+- To show a before and after state, let `build` produce the second page, then `open` it.
 
 ## Edge cases
 
-| Situation                               | Action                                                                                    |
-| --------------------------------------- | ----------------------------------------------------------------------------------------- |
-| Videos are already current              | Say so, and upload nothing.                                                               |
-| The request does not say which features | Propose the clips in step 1 and continue unless the user objects.                         |
-| The storage issue is missing            | Tell the user. Create a new one only after approval.                                      |
-| The app needs a login or real data      | Ask for a demo mode or seed data. Do not record a real account.                           |
-| Something already uses the server port  | Choose a free port in `server`. Do not stop a process that you did not start.             |
-| The page needs another host             | Add it to `allowHosts` only if its content is safe to publish.                            |
-| Private repository                      | Players work only for people with access. Say so.                                         |
-| Documents outside GitHub                | The player appears only on GitHub. Keep a screenshot for other places.                    |
-| `--check` in CI                         | Report old videos as a warning. A contributor without upload rights cannot fix a failure. |
+| Situation                          | Action                                                                         |
+| ---------------------------------- | ------------------------------------------------------------------------------ |
+| The app needs a login or real data | Ask for a demo mode or seed data. Do not record a real account.                |
+| A feature needs a prepared state   | Reach it with earlier steps, or point `file` or `path` at seeded data.         |
+| Something already uses the port    | Choose a free port in `server`. Do not stop a process that you did not start.  |
+| The page needs another host        | Add it to `allowHosts` only if its content is safe to publish.                 |
+| "Corner is padding grey"           | The app does not fill the frame. Do not publish; check the window and browser. |
+| "The page threw"                   | Fix the app error, then record again.                                          |
 
 ## Done
 
-- Each video plays on GitHub, or the report names the unverified step.
-- Every contact sheet passes visual inspection.
-- `--check` passes.
-- The report lists what was uploaded and where.
+- Every chosen video is recorded without failed checks, and every contact sheet was read.
+- Each document that shows a video has its block.
+- The report lists the menu, the videos recorded, what was uploaded, and what was not verified.

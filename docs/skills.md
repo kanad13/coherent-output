@@ -116,7 +116,7 @@ The library provides situational skills organized by operational domain:
 | [commit-scribe](../skills/commit-scribe/SKILL.md)             | Structured Git commits (problem, solution, decisions, implementation, notes); pushes only when authorized. |
 | [repo-evergreen-sync](../skills/repo-evergreen-sync/SKILL.md) | Propagate recent changes across the repository to eliminate drift, split-brain, and stale docs.            |
 | [markdown-audit](../skills/markdown-audit/SKILL.md)           | Audit documentation numbering, index coverage, and link integrity.                                         |
-| [demo-video](../skills/demo-video/SKILL.md)                   | Record labeled video demos of a browser app, publish them as GitHub attachments, and embed them.           |
+| [demo-video](../skills/demo-video/SKILL.md)                   | Propose and record captioned guided tours of a browser app, and embed them as GitHub attachments.          |
 
 ### Engineering Strategy & Quality Assurance
 

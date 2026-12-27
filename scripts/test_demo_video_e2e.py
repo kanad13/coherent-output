@@ -25,27 +25,6 @@ SCRIPTS = REPO_ROOT / "skills" / "demo-video" / "scripts"
 FIXTURE = REPO_ROOT / "scripts" / "fixtures" / "demo-video-app"
 CLIPS = ("add-task", "drag-to-done", "delete-task")
 
-# Drags a card with the recorder's label script loaded and prints every label text.
-LABELS = """
-import { chromium } from "playwright";
-import { showInput } from "./demo-video/record.mjs";
-
-const browser = await chromium.launch().catch(() => chromium.launch({ channel: "chrome" }));
-const page = await browser.newPage();
-await page.addInitScript(showInput);
-// An init script runs on navigation only, so load the page from a data address.
-await page.goto("data:text/html,<p draggable='true' style='margin:40px'>card</p><div style='height:200px'>target</div>");
-await page.addScriptTag({
-  content: `window.seen = [];
-    new MutationObserver(() => seen.push(document.body.lastElementChild.textContent))
-      .observe(document.body, { subtree: true, childList: true, characterData: true });`,
-});
-await page.locator("p").dragTo(page.locator("div").first());
-console.log(JSON.stringify(await page.evaluate(() => window.seen)));
-await browser.close();
-"""
-
-
 @unittest.skipUnless(os.environ.get("DEMO_VIDEO_E2E") == "1", "set DEMO_VIDEO_E2E=1 to record for real")
 class RecorderEndToEndTests(unittest.TestCase):
     @classmethod
@@ -93,11 +72,23 @@ class RecorderEndToEndTests(unittest.TestCase):
         process.wait(timeout=60)
         self.assertTrue(self.wait_for_port(False), "the server is still running")
 
-    def test_a_built_in_drag_is_labeled_as_a_drag(self):
-        (self.app / "labels.mjs").write_text(LABELS, encoding="utf-8")
-        labels = self.run_in_app("node", "labels.mjs")
-        self.assertIn("Left button held, drag", labels)
-        self.assertIn("Left button released", labels)
+    def test_a_clip_that_fails_a_check_cannot_be_published(self):
+        (self.app / "broken.config.mjs").write_text(
+            'export default { server: { command: "PORT=4173 npm run dev", url: "http://localhost:4173" },'
+            ' clips: { broken: { title: "T", outcome: "O", sources: ["public"],'
+            ' steps: [{ do: "click", target: "body", say: "Click the board" }] } } };\n',
+            encoding="utf-8",
+        )
+        result = subprocess.run(
+            ["node", "demo-video/record.mjs", "--config", "broken.config.mjs"],
+            cwd=self.app,
+            capture_output=True,
+            text=True,
+            timeout=600,
+        )
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("covers most of the window", result.stderr)
+        self.assertFalse((self.app / "demo-videos-out" / "broken.json").exists())
 
 
 if __name__ == "__main__":

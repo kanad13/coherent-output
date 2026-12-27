@@ -47,7 +47,7 @@ class PublishTests(unittest.TestCase):
                 export default {
                   storageIssue: 4,
                   file: "index.html",
-                  clips: { one: { sources: ["index.html"], play: async () => {} } },
+                  clips: { one: { sources: ["index.html"], title: "T", outcome: "O", steps: [{ do: "wait" }] } },
                 };
                 """),
         )
@@ -152,7 +152,7 @@ class PublishTests(unittest.TestCase):
         self.assertEqual(self.uploads(), 1)
 
     def test_an_unfinished_upload_is_remembered_after_a_later_upload(self):
-        config = self.read("demo-video.config.mjs").replace("clips: {", 'clips: { two: { sources: ["index.html"], play: async () => {} },')
+        config = self.read("demo-video.config.mjs").replace("clips: {", 'clips: { two: { sources: ["index.html"], title: "T", outcome: "O", steps: [{ do: "wait" }] },')
         self.write("demo-video.config.mjs", config)
         self.write("README.md", BLOCK + BLOCK.replace("one", "two"))
         self.record("one")
@@ -182,6 +182,24 @@ class PublishTests(unittest.TestCase):
         self.assertIn(ADDRESS, self.read("README.md"))
         self.assertEqual(self.uploads(), 1)
 
+    def test_a_clip_that_viewers_could_not_follow_is_rejected(self):
+        long_caption = " ".join(["word"] * 15)
+        for step, message in [
+            ('{ do: "tap" }', '"do" must be one of'),
+            ('{ do: "click", target: "#a" }', '"say" is missing'),
+            (f'{{ do: "click", target: "#a", say: "{long_caption}" }}', "over 14 words"),
+            ('{ do: "drag", target: "#a", say: "Drag it" }', 'needs "to" or "by"'),
+        ]:
+            with self.subTest(message=message):
+                self.write(
+                    "demo-video.config.mjs",
+                    'export default { file: "index.html", clips: { one: '
+                    f'{{ title: "T", outcome: "O", sources: ["index.html"], steps: [{step}] }} }} }};\n',
+                )
+                result = self.publish("--check")
+                self.assertEqual(result.returncode, 1)
+                self.assertIn(message, result.stderr)
+
     def test_manifest_without_url_is_marked_stale(self):
         self.record()
         stamp = self.read("demo-videos-out/one.json")
@@ -199,7 +217,7 @@ class PublishTests(unittest.TestCase):
                   storageIssue: 4,
                   file: "index.html",
                   outDir: "./demo-videos-out/",
-                  clips: { one: { sources: ["."], play: async () => {} } },
+                  clips: { one: { sources: ["."], title: "T", outcome: "O", steps: [{ do: "wait" }] } },
                 };
                 """),
         )
@@ -282,7 +300,7 @@ class FrameGuardTests(unittest.TestCase):
                     export default {
                       storageIssue: 4,
                       server: { command: "node crash.mjs", url: "http://127.0.0.1:53264" },
-                      clips: { one: { sources: ["index.html"], play: async () => {} } },
+                      clips: { one: { sources: ["index.html"], title: "T", outcome: "O", steps: [{ do: "wait" }] } },
                     };
                     """),
                 encoding="utf-8",
